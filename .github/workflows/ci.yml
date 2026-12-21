@@ -86,3 +86,14 @@ jobs:
         with:
           name: packages-${{ matrix.os }}
           path: artifacts/packages/*
+
+  package-validation:
+    name: Pack & validate
+    needs: package
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both package validation jobs to succeed
+        env:
+          PACKAGE_RESULT: ${{ needs.package.result }}
+        run: test "$PACKAGE_RESULT" = success
