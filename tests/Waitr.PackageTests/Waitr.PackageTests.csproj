@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(WaitrLegacyHost)' == 'true'">net472</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UseVSTest>true</UseVSTest>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+    <WaitrAssetTarget Condition="'$(WaitrAssetTarget)' == '' and '$(WaitrLegacyHost)' != 'true'">$(TargetFramework)</WaitrAssetTarget>
+    <WaitrAssetTarget Condition="'$(WaitrLegacyHost)' == 'true'">netstandard2.0</WaitrAssetTarget>
+    <WaitrExcludeAssets Condition="'$(WaitrForceNetStandard)' == 'true'">compile;runtime</WaitrExcludeAssets>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(WaitrForceNetStandard)' == 'true'">
+    <OutputPath>bin\$(Configuration)\$(WaitrAssetTarget)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(WaitrAssetTarget)\</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Waitr" Version="$(Version)" ExcludeAssets="$(WaitrExcludeAssets)" GeneratePathProperty="true" />
+    <PackageReference Include="Waitr.Selenium" Version="$(Version)" ExcludeAssets="$(WaitrExcludeAssets)" GeneratePathProperty="true" />
+    <PackageReference Include="Waitr.Playwright" Version="$(Version)" ExcludeAssets="$(WaitrExcludeAssets)" GeneratePathProperty="true" />
+    <PackageReference Include="Softly" Version="0.4.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageReference Include="Moq" Version="4.21.0" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WaitrForceNetStandard)' == 'true'">
+    <Reference Include="Waitr" HintPath="$(PkgWaitr)\lib\$(WaitrAssetTarget)\Waitr.dll" />
+    <Reference Include="Waitr.Selenium" HintPath="$(PkgWaitr_Selenium)\lib\$(WaitrAssetTarget)\Waitr.Selenium.dll" />
+    <Reference Include="Waitr.Playwright" HintPath="$(PkgWaitr_Playwright)\lib\$(WaitrAssetTarget)\Waitr.Playwright.dll" />
+    <PackageReference Include="Selenium.Support" Version="4.55.0" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WaitrLegacyHost)' == 'true'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Compile Remove="RealBrowserTests.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WaitrBrowserTests)' != 'true'">
+    <Compile Remove="RealBrowserTests.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WaitrBrowserTests)' == 'true' and '$(WaitrLegacyHost)' != 'true'">
+    <None Include="..\..\artifacts\angular-1.8.2.min.js" Link="Fixtures\angular.min.js" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -13,7 +13,11 @@ env:
 
 jobs:
   pack:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -31,11 +35,28 @@ jobs:
           test "${GITHUB_REF_NAME#v}" = "$version"
       - run: dotnet build Waitr.slnx -c Release
       - run: dotnet test Waitr.slnx -c Release --no-build
-      - run: dotnet pack Waitr.slnx -c Release --no-build -o artifacts
+      - name: Require more than 91% line coverage on each target
+        shell: pwsh
+        run: ./eng/Test-Coverage.ps1
+      - run: dotnet test src/Waitr.Tests -c Release -f net8.0 -p:WaitrForceNetStandard=true -p:CollectCoverage=false
+      - run: dotnet test src/Waitr.Tests -c Release -f net8.0 -p:WaitrForceNetStandard=true -p:WaitrStandardTarget=netstandard2.1 -p:CollectCoverage=false
+      - name: Validate released API baseline, package consumers and real browsers
+        shell: pwsh
+        run: ./eng/Test-Packages.ps1
+      - name: Audit shipped dependencies
+        shell: bash
+        run: |
+          for project in src/Waitr src/Waitr.Selenium src/Waitr.Playwright; do
+            for kind in vulnerable deprecated; do
+              result=$(dotnet list "$project" package --"$kind" --include-transitive 2>&1) || { echo "$result"; exit 1; }
+              echo "$result"
+              if echo "$result" | grep -qE "has the following $kind|^error|Options '"; then exit 1; fi
+            done
+          done
       - uses: actions/upload-artifact@v7
         with:
-          name: packages
-          path: artifacts/*
+          name: packages-${{ matrix.os }}
+          path: artifacts/packages/*
 
   publish:
     needs: pack
@@ -49,7 +70,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: packages
+          name: packages-ubuntu-latest
           path: artifacts
       - uses: actions/setup-dotnet@v6
         with:

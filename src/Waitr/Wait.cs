@@ -15,6 +15,7 @@ public static class Wait
     }
 
     /// <summary>Polls until the condition succeeds or the timeout expires.</summary>
+    /// <remarks>The first evaluation is immediate, including for a zero timeout. The deadline is soft: a synchronous condition cannot be interrupted and may succeed after it. Caller cancellation is checked before and after each evaluation and takes precedence over success.</remarks>
     /// <param name="condition">The condition to evaluate.</param>
     /// <param name="timeout">Maximum wait, or <see cref="Timeout.InfiniteTimeSpan"/>.</param>
     /// <param name="interval">Delay between evaluations; at least one millisecond.</param>
@@ -118,7 +119,7 @@ public static class Wait
     }
 
     /// <summary>Polls an asynchronous value until it satisfies a predicate.</summary>
-    /// <remarks>The value provider must honor the supplied token for the timeout to interrupt it.</remarks>
+    /// <remarks>The value provider must honor the supplied token for the timeout to interrupt it. Calls are sequential. A zero timeout can expire before the first evaluation. Caller cancellation takes precedence over timeout; provider and predicate exceptions are not retried.</remarks>
     /// <typeparam name="T">The type of the value to poll.</typeparam>
     /// <param name="getValue">A cancellation-aware asynchronous value provider.</param>
     /// <param name="condition">The predicate evaluated for each value.</param>

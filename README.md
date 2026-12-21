@@ -1,5 +1,7 @@
 # Waitr
 
+<img src="https://raw.githubusercontent.com/o0lp/waitr/main/icon.png" alt="A black and white waiter holding a clock on a platter" width="128" height="128">
+
 [![CI](https://github.com/o0lp/waitr/actions/workflows/ci.yml/badge.svg)](https://github.com/o0lp/waitr/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/o0lp/waitr/blob/main/LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
@@ -11,6 +13,15 @@ and .NET 8, 9, 10 and 11. Browser dependencies are isolated:
 - **Waitr**: asynchronous delays and condition/value polling; no browser dependency.
 - **Waitr.Selenium**: Selenium explicit waits and temporary implicit-wait scopes.
 - **Waitr.Playwright**: Playwright locator snapshot and page-readiness waits.
+
+Waitr focuses on explicit, cancellation-aware condition/value polling with a
+small cross-target API. It is not a retry-policy engine: use
+[Polly](https://www.pollydocs.org/strategies/retry.html) for retry/backoff,
+[Selenium's native waits](https://www.selenium.dev/documentation/webdriver/waits/)
+for driver conditions, and
+[Playwright's auto-waiting](https://playwright.dev/dotnet/docs/actionability)
+for actions. See the [1.0 compatibility and release guide](https://github.com/o0lp/waitr/blob/main/docs/compatibility.md)
+for the supported boundary and validation requirements.
 
 > **Support Waitr.** Waitr is free and MIT licensed. If it saves your team time,
 > consider [sponsoring on GitHub](https://github.com/sponsors/o0lp) or
@@ -51,6 +62,11 @@ least one millisecond. Callbacks are not automatically dispatched to the thread
 pool: their first invocation occurs on the caller's context, unlike the old
 `TaskEx` methods.
 
+Asynchronous boolean conditions already fit `UntilValueAsync` without a new
+overload: `await Wait.UntilValueAsync(token => IsReadyAsync(token), ready => ready,
+timeout, interval, cancellationToken)`. Callbacks run sequentially and exceptions
+are not automatically retried.
+
 ```csharp
 using OpenQA.Selenium;
 using Waitr.Selenium;
@@ -78,7 +94,10 @@ await PlaywrightWait.ForPageReadyAsync(page, TimeSpan.FromSeconds(10));
 `ForAllAsync` snapshots the matching elements and applies the timeout
 to each element separately. `ForPageReadyAsync` polls document readiness and
 checks jQuery and AngularJS 1.x only when present; it is not a modern Angular
-network-idle guarantee. Both propagate errors and Playwright timeouts.
+network-idle guarantee. Every detected AngularJS injector must be idle; a loaded
+but unbootstrapped AngularJS application continues waiting. Both propagate errors
+and Playwright timeouts. Empty snapshots succeed without waiting for future
+matches; use native locator waits when an element must appear.
 For .NET Standard targets, the Playwright package explicitly references
 `System.Text.Json` 10.0.16 to avoid its dependency's deprecated 6.0.10 version.
 
@@ -117,6 +136,15 @@ gate is 91% total line coverage; the reported actual line coverage must exceed
 dotnet test src/Waitr.Tests -c Release -f net8.0 -p:WaitrForceNetStandard=true -p:CollectCoverage=false
 dotnet test src/Waitr.Tests -c Release -f net8.0 -p:WaitrForceNetStandard=true -p:WaitrStandardTarget=netstandard2.1 -p:CollectCoverage=false
 ```
+
+Before release, run `pwsh -File eng/Test-Coverage.ps1` after the normal test
+suite, then `pwsh -File eng/Test-Packages.ps1`. The latter downloads hash-pinned
+0.1.0 release baselines and an AngularJS test fixture, packs all six TFMs, checks
+package contents and icons, and tests installed packages and real browsers.
+It requires network access, Chrome (Selenium Manager resolves its driver),
+and Playwright Chromium (installed by the script). On Windows it also runs a
+net472-targeted smoke consumer on the installed .NET Framework runtime.
+It never publishes packages or creates tags.
 
 Publishing requires a `vX.Y.Z` tag matching the version and separately configured
 NuGet trusted publishing, `NUGET_USER`, and the protected `nuget` environment.

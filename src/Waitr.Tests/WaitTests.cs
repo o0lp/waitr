@@ -139,4 +139,99 @@ public sealed class WaitTests
             return true;
         }, Timeout.InfiniteTimeSpan, TimeSpan.FromMilliseconds(1), cts.Token))).ThrowsExactlyAsync<OperationCanceledException>();
     }
+
+    [TestMethod]
+    public async Task SynchronousDeadlineIsSoftAndDoesNotStartAnotherPollAfterExpiry()
+    {
+        var calls = 0;
+        (await Wait.TryUntilAsync(() =>
+        {
+            calls++;
+            Thread.Sleep(30);
+            return true;
+        }, TimeSpan.FromMilliseconds(1), TimeSpan.FromMilliseconds(1))).IsEqualTo(true);
+        calls.IsEqualTo(1);
+
+        calls = 0;
+        (await Wait.TryUntilAsync(() =>
+        {
+            calls++;
+            Thread.Sleep(30);
+            return false;
+        }, TimeSpan.FromMilliseconds(1), TimeSpan.FromMilliseconds(1))).IsEqualTo(false);
+        calls.IsEqualTo(1);
+        (await Wait.TryUntilAsync(() => true, TimeSpan.Zero, TimeSpan.FromMilliseconds(1))).IsEqualTo(true);
+    }
+
+    [TestMethod]
+    public async Task SynchronousPollingPropagatesPredicateErrorsAndCancellationDuringDelay()
+    {
+        var error = new InvalidOperationException("predicate");
+        var actual = await ((Func<Task>)(() => Wait.TryUntilAsync(
+            () => throw error, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(1)))).ThrowsExactlyAsync<InvalidOperationException>();
+        ReferenceEquals(error, actual).IsEqualTo(true);
+
+        using var cts = new CancellationTokenSource();
+        var pending = Wait.TryUntilAsync(() => false, Timeout.InfiniteTimeSpan, TimeSpan.FromSeconds(10), cts.Token);
+        await cts.CancelAsync();
+        _ = await ((Func<Task>)(() => pending)).ThrowsAsync<OperationCanceledException>();
+    }
+
+    [TestMethod]
+    public async Task AsynchronousValuesAreSequentialAndCallerCancellationWinsOverSuccess()
+    {
+        var release = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        var pending = Wait.UntilValueAsync(_ =>
+        {
+            calls++;
+            return release.Task;
+        }, value => value == 42, Timeout.InfiniteTimeSpan, TimeSpan.FromMilliseconds(1));
+        calls.IsEqualTo(1);
+        pending.IsCompleted.IsEqualTo(false);
+        release.SetResult(42);
+        (await pending).IsEqualTo(42);
+        calls.IsEqualTo(1);
+
+        using var cts = new CancellationTokenSource();
+        _ = await ((Func<Task>)(() => Wait.UntilValueAsync(_ => Task.FromResult(1), _ =>
+        {
+            cts.Cancel();
+            return true;
+        }, Timeout.InfiniteTimeSpan, TimeSpan.FromMilliseconds(1), cts.Token))).ThrowsExactlyAsync<OperationCanceledException>();
+    }
+
+    [TestMethod]
+    public async Task ValueWaitDoesNotAcceptLateSuccessOrRetryUnrelatedCancellation()
+    {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var deadline = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = Wait.UntilValueAsync(async token =>
+        {
+            using var registration = token.Register(() => deadline.TrySetResult());
+            started.SetResult();
+            return await release.Task;
+        }, _ => true, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(1));
+        await started.Task;
+        await deadline.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        pending.IsCompleted.IsEqualTo(false);
+        release.SetResult(42);
+        _ = await ((Func<Task>)(() => pending)).ThrowsExactlyAsync<TimeoutException>();
+
+        var error = new OperationCanceledException("provider");
+        var actual = await ((Func<Task>)(() => Wait.UntilValueAsync<int>(
+            _ => throw error, _ => true, Timeout.InfiniteTimeSpan, TimeSpan.FromMilliseconds(1)))).ThrowsExactlyAsync<OperationCanceledException>();
+        ReferenceEquals(error, actual).IsEqualTo(true);
+        _ = await ((Func<Task>)(() => Wait.UntilValueAsync(
+            _ => Task.FromResult(1), _ => throw new InvalidOperationException(),
+            Timeout.InfiniteTimeSpan, TimeSpan.FromMilliseconds(1)))).ThrowsExactlyAsync<InvalidOperationException>();
+    }
+
+    [TestMethod]
+    public async Task PollingClampsTheDelayToTheRemainingDeadline()
+    {
+        var pending = Wait.TryUntilAsync(() => false, TimeSpan.FromMilliseconds(20), TimeSpan.FromSeconds(10));
+        (await pending.WaitAsync(TimeSpan.FromSeconds(5))).IsEqualTo(false);
+    }
 }
