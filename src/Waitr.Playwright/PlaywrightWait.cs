@@ -28,23 +28,26 @@ public static class PlaywrightWait
         {
             foreach (var element in elements)
             {
-                if (state == WaitForSelectorState.Attached || state == WaitForSelectorState.Detached)
+                if (state is WaitForSelectorState.Hidden or WaitForSelectorState.Visible)
                 {
-                    var frame = await element.OwnerFrameAsync().ConfigureAwait(false)
-                        ?? throw new PlaywrightException("The element's frame is no longer available.");
-                    await using var result = await frame.WaitForFunctionAsync(
-                        state == WaitForSelectorState.Attached ? "element => element.isConnected" : "element => !element.isConnected",
-                        element,
-                        new FrameWaitForFunctionOptions { Timeout = milliseconds }).ConfigureAwait(false);
+                    await element.WaitForElementStateAsync(
+                        state == WaitForSelectorState.Hidden ? ElementState.Hidden : ElementState.Visible,
+                        new ElementHandleWaitForElementStateOptions { Timeout = milliseconds }).ConfigureAwait(false);
                 } else
                 {
-                    var elementState = state switch
+                    var attached = state == WaitForSelectorState.Attached;
+                    if (!attached && state != WaitForSelectorState.Detached)
                     {
-                        WaitForSelectorState.Hidden => ElementState.Hidden,
-                        WaitForSelectorState.Visible => ElementState.Visible,
-                        _ => throw new ArgumentOutOfRangeException(nameof(state)),
-                    };
-                    await element.WaitForElementStateAsync(elementState, new ElementHandleWaitForElementStateOptions { Timeout = milliseconds }).ConfigureAwait(false);
+                        throw new ArgumentOutOfRangeException(nameof(state));
+                    }
+
+                    var reached = await element.EvaluateAsync<bool>(
+                        "async (element, options) => { const end = performance.now() + options.timeout; while (element.isConnected !== options.attached) { const remaining = end - performance.now(); if (remaining <= 0) return false; await new Promise(resolve => setTimeout(resolve, Math.min(50, remaining))); } return true; }",
+                        new { attached, timeout = milliseconds }).ConfigureAwait(false);
+                    if (!reached)
+                    {
+                        throw new TimeoutException($"Timeout {milliseconds}ms exceeded while waiting for element to be {state}.");
+                    }
                 }
             }
         } finally
