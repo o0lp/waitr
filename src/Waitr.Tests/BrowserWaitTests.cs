@@ -95,10 +95,37 @@ public sealed class BrowserWaitTests
                 calls++;
             })
             .Returns(Task.CompletedTask);
+        element.Setup(value => value.DisposeAsync()).Returns(ValueTask.CompletedTask);
         await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1));
         calls.IsEqualTo(2);
         element.Setup(value => value.WaitForElementStateAsync(It.IsAny<ElementState>(), It.IsAny<ElementHandleWaitForElementStateOptions>())).ThrowsAsync(new TimeoutException());
         _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<TimeoutException>();
+    }
+
+    [TestMethod]
+    public async Task PlaywrightWaitsForOriginalElementsAfterRemoval()
+    {
+        var locator = new Mock<ILocator>();
+        var first = new Mock<IElementHandle>();
+        var second = new Mock<IElementHandle>();
+        var secondHidden = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondWaitStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var matches = new List<IElementHandle> { first.Object, second.Object };
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync(() => matches.ToArray());
+        first.Setup(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .Callback(() => matches.RemoveAt(0)).Returns(Task.CompletedTask);
+        second.Setup(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .Callback(() => secondWaitStarted.SetResult()).Returns(secondHidden.Task);
+        first.Setup(value => value.DisposeAsync()).Returns(ValueTask.CompletedTask);
+        second.Setup(value => value.DisposeAsync()).Returns(ValueTask.CompletedTask);
+
+        var wait = PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1));
+        await secondWaitStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        wait.IsCompleted.IsEqualTo(false);
+        secondHidden.SetResult();
+        await wait;
+        first.Verify(value => value.DisposeAsync(), Times.Once);
+        second.Verify(value => value.DisposeAsync(), Times.Once);
     }
 
     [TestMethod]
