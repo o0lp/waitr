@@ -1,11 +1,25 @@
 # Waitr
 
+[![CI](https://github.com/o0lp/waitr/actions/workflows/ci.yml/badge.svg)](https://github.com/o0lp/waitr/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/o0lp/waitr/blob/main/LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/greggismonb)
+
 Reusable waiting helpers for .NET. Each package targets .NET Standard 2.0 and 2.1
 and .NET 8, 9, 10 and 11. Browser dependencies are isolated:
 
 - **Waitr**: asynchronous delays and condition/value polling; no browser dependency.
 - **Waitr.Selenium**: Selenium explicit waits and temporary implicit-wait scopes.
 - **Waitr.Playwright**: Playwright locator snapshot and page-readiness waits.
+
+> **Support Waitr.** Waitr is free and MIT licensed. If it saves your team time,
+> consider [sponsoring on GitHub](https://github.com/sponsors/o0lp) or
+> [buying me a coffee](https://buymeacoffee.com/greggismonb).
+
+## Documentation
+
+The [Waitr documentation guide](https://github.com/o0lp/waitr/blob/main/docs/index.md) covers installation, polling,
+browser waits, migration, API references, and publishing.
 
 ## Usage
 

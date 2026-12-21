@@ -1,0 +1,16 @@
+# API reference map
+
+Each package includes XML documentation for IntelliSense. The source links
+below provide the full signatures and member comments.
+
+| API | Purpose | Declaration |
+| --- | --- | --- |
+| `Wait.DelayAsync` | Cancellation-aware asynchronous delay | [Wait.cs](../src/Waitr/Wait.cs) |
+| `Wait.TryUntilAsync` | Poll a condition and return false on timeout | [Wait.cs](../src/Waitr/Wait.cs) |
+| `Wait.UntilAsync`, `Wait.WhileAsync` | Poll a condition and throw on timeout | [Wait.cs](../src/Waitr/Wait.cs) |
+| `Wait.UntilValueAsync<T>` | Poll an async value provider until its result matches | [Wait.cs](../src/Waitr/Wait.cs) |
+| `TaskOperations.ForEachAsync<T>` | Await asynchronous actions for a collection | [TaskOperations.cs](../src/Waitr/TaskOperations.cs) |
+| `SeleniumWait.Create` | Create a configurable Selenium explicit wait | [SeleniumWait.cs](../src/Waitr.Selenium/SeleniumWait.cs) |
+| `SeleniumWait.UseImplicitWait` | Temporarily change a driver's implicit wait | [SeleniumWait.cs](../src/Waitr.Selenium/SeleniumWait.cs) |
+| `PlaywrightWait.ForAllAsync` | Wait for a snapshot of matching elements | [PlaywrightWait.cs](../src/Waitr.Playwright/PlaywrightWait.cs) |
+| `PlaywrightWait.ForPageReadyAsync` | Wait for document and supported framework readiness | [PlaywrightWait.cs](../src/Waitr.Playwright/PlaywrightWait.cs) |
