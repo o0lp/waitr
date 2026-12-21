@@ -108,11 +108,18 @@ public sealed class BrowserWaitTests
         var page = new Mock<IPage>();
         var handle = new Mock<IJSHandle>();
         PageWaitForFunctionOptions? actual = null;
+        string? expression = null;
         page.Setup(value => value.WaitForFunctionAsync(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<PageWaitForFunctionOptions>()))
-            .Callback<string, object, PageWaitForFunctionOptions>((_, _, options) => actual = options)
+            .Callback<string, object, PageWaitForFunctionOptions>((script, _, options) =>
+            {
+                expression = script;
+                actual = options;
+            })
             .ReturnsAsync(handle.Object);
         await PlaywrightWait.ForPageReadyAsync(page.Object, TimeSpan.FromSeconds(2));
         actual!.Timeout.IsEqualTo(2000f);
+        expression!.Contains("document.querySelectorAll('*')", StringComparison.Ordinal).IsEqualTo(true);
+        expression.Contains("window.angular.element(element).injector()", StringComparison.Ordinal).IsEqualTo(true);
     }
 
     [TestMethod]

@@ -48,7 +48,7 @@ public static class PlaywrightWait
 
         var milliseconds = Milliseconds(timeout);
         await using var result = await page.WaitForFunctionAsync(
-            "() => document.readyState === 'complete' && (!window.jQuery || window.jQuery.active === 0) && (!window.angular || !!window.angular.element(document.body).injector() && window.angular.element(document.body).injector().get('$http').pendingRequests.length === 0)",
+            "() => { if (document.readyState !== 'complete' || (window.jQuery && window.jQuery.active !== 0)) return false; if (!window.angular) return true; for (const element of document.querySelectorAll('*')) { const injector = window.angular.element(element).injector(); if (injector) return injector.get('$http').pendingRequests.length === 0; } return false; }",
             null,
             new PageWaitForFunctionOptions { Timeout = milliseconds }).ConfigureAwait(false);
     }
