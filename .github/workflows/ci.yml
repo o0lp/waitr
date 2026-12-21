@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-test:
+    name: Build & test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - run: dotnet restore Waitr.slnx
+      - run: dotnet format Waitr.slnx --verify-no-changes --no-restore
+      - run: dotnet build Waitr.slnx -c Release --no-restore
+      - run: dotnet test Waitr.slnx -c Release --no-build --logger trx --results-directory TestResults
+      - name: Require more than 91% line coverage on each target
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net8.0', 'net9.0', 'net10.0', 'net11.0')) {
+            $path = "src/Waitr.Tests/coverage.$tfm.cobertura.xml"
+            if (-not (Test-Path $path)) { throw "Missing $path" }
+            [xml]$report = Get-Content -Raw $path
+            $names = @($report.coverage.packages.package | ForEach-Object { $_.name })
+            foreach ($package in @('Waitr', 'Waitr.Selenium', 'Waitr.Playwright')) {
+              if ($package -notin $names) { throw "$package missing from $path" }
+            }
+            $covered = [long]$report.coverage.'lines-covered'
+            $valid = [long]$report.coverage.'lines-valid'
+            if ($valid -le 0 -or 100 * $covered -le 91 * $valid) { throw "$path is not above 91%" }
+          }
+      - run: dotnet test src/Waitr.Tests -c Release -f net8.0 -p:WaitrForceNetStandard=true -p:CollectCoverage=false
+      - run: dotnet test src/Waitr.Tests -c Release -f net8.0 -p:WaitrForceNetStandard=true -p:WaitrStandardTarget=netstandard2.1 -p:CollectCoverage=false
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results-${{ matrix.os }}
+          path: |
+            TestResults/**
+            src/**/coverage.*.cobertura.xml
+          if-no-files-found: ignore
+
+  package:
+    name: Pack & validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - run: dotnet pack Waitr.slnx -c Release -o artifacts
+      - name: Audit shipped dependencies
+        shell: bash
+        run: |
+          for project in src/Waitr src/Waitr.Selenium src/Waitr.Playwright; do
+            for kind in vulnerable deprecated; do
+              result=$(dotnet list "$project" package --"$kind" --include-transitive 2>&1) || { echo "$result"; exit 1; }
+              echo "$result"
+              if echo "$result" | grep -qE "has the following $kind|^error|Options '"; then exit 1; fi
+            done
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/*
