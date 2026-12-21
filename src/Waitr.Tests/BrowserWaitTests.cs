@@ -84,22 +84,62 @@ public sealed class BrowserWaitTests
     public async Task PlaywrightWaitsForSnapshotAndPropagatesErrors()
     {
         var locator = new Mock<ILocator>();
-        var element = new Mock<ILocator>();
-        locator.Setup(value => value.CountAsync()).ReturnsAsync(2);
-        locator.Setup(value => value.Nth(It.IsAny<int>())).Returns(element.Object);
+        var element = new Mock<IElementHandle>();
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync([element.Object, element.Object]);
         var calls = 0;
-        element.Setup(value => value.WaitForAsync(It.IsAny<LocatorWaitForOptions>()))
-            .Callback<LocatorWaitForOptions>(options =>
+        element.Setup(value => value.WaitForElementStateAsync(It.IsAny<ElementState>(), It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .Callback<ElementState, ElementHandleWaitForElementStateOptions>((state, options) =>
             {
-                options.State.IsEqualTo(WaitForSelectorState.Hidden);
+                state.IsEqualTo(ElementState.Hidden);
                 options.Timeout.IsEqualTo(1000f);
                 calls++;
             })
             .Returns(Task.CompletedTask);
         await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1));
         calls.IsEqualTo(2);
-        element.Setup(value => value.WaitForAsync(It.IsAny<LocatorWaitForOptions>())).ThrowsAsync(new TimeoutException());
+        element.Setup(value => value.WaitForElementStateAsync(It.IsAny<ElementState>(), It.IsAny<ElementHandleWaitForElementStateOptions>())).ThrowsAsync(new TimeoutException());
         _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<TimeoutException>();
+    }
+
+    [TestMethod]
+    public async Task PlaywrightWaitKeepsOriginalElementsWhenFirstIsRemoved()
+    {
+        var locator = new Mock<ILocator>();
+        var first = new Mock<IElementHandle>();
+        var second = new Mock<IElementHandle>();
+        var matches = new List<IElementHandle> { first.Object, second.Object };
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync(() => matches.ToArray());
+        first.Setup(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .Callback(() => matches.RemoveAt(0))
+            .Returns(Task.CompletedTask);
+        second.Setup(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .ThrowsAsync(new TimeoutException());
+
+        _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<TimeoutException>();
+        second.Verify(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()), Times.Once);
+        first.Verify(value => value.DisposeAsync(), Times.Once);
+        second.Verify(value => value.DisposeAsync(), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task PlaywrightWaitSupportsEachSelectorState()
+    {
+        var locator = new Mock<ILocator>();
+        var element = new Mock<IElementHandle>();
+        var frame = new Mock<IFrame>();
+        var result = new Mock<IJSHandle>();
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync([element.Object]);
+        element.Setup(value => value.OwnerFrameAsync()).ReturnsAsync(frame.Object);
+        frame.Setup(value => value.WaitForFunctionAsync(It.IsAny<string>(), element.Object, It.IsAny<FrameWaitForFunctionOptions>()))
+            .ReturnsAsync(result.Object);
+
+        await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Visible, TimeSpan.FromSeconds(1));
+        await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Attached, TimeSpan.FromSeconds(1));
+        await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Detached, TimeSpan.FromSeconds(1));
+
+        element.Verify(value => value.WaitForElementStateAsync(ElementState.Visible, It.Is<ElementHandleWaitForElementStateOptions>(options => options.Timeout == 1000f)), Times.Once);
+        frame.Verify(value => value.WaitForFunctionAsync("element => element.isConnected", element.Object, It.Is<FrameWaitForFunctionOptions>(options => options.Timeout == 1000f)), Times.Once);
+        frame.Verify(value => value.WaitForFunctionAsync("element => !element.isConnected", element.Object, It.Is<FrameWaitForFunctionOptions>(options => options.Timeout == 1000f)), Times.Once);
     }
 
     [TestMethod]

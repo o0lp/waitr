@@ -5,8 +5,8 @@ namespace Waitr.Playwright;
 /// <summary>Playwright waits independent of any application-specific page object.</summary>
 public static class PlaywrightWait
 {
-    /// <summary>Waits sequentially for each locator in a snapshot to reach the given state.</summary>
-    /// <remarks>The timeout applies separately to each locator. Elements added after the count are not included.</remarks>
+    /// <summary>Waits sequentially for each element in a snapshot to reach the given state.</summary>
+    /// <remarks>The timeout applies separately to each element. Elements added after the snapshot are not included.</remarks>
     /// <param name="locator">The locator to snapshot.</param>
     /// <param name="state">The desired selector state.</param>
     /// <param name="timeout">Maximum time per element.</param>
@@ -23,10 +23,36 @@ public static class PlaywrightWait
 #endif
 
         var milliseconds = Milliseconds(timeout);
-        var count = await locator.CountAsync().ConfigureAwait(false);
-        for (var index = 0; index < count; index++)
+        var elements = await locator.ElementHandlesAsync().ConfigureAwait(false);
+        try
         {
-            await locator.Nth(index).WaitForAsync(new LocatorWaitForOptions { State = state, Timeout = milliseconds }).ConfigureAwait(false);
+            foreach (var element in elements)
+            {
+                if (state == WaitForSelectorState.Attached || state == WaitForSelectorState.Detached)
+                {
+                    var frame = await element.OwnerFrameAsync().ConfigureAwait(false)
+                        ?? throw new PlaywrightException("The element's frame is no longer available.");
+                    await using var result = await frame.WaitForFunctionAsync(
+                        state == WaitForSelectorState.Attached ? "element => element.isConnected" : "element => !element.isConnected",
+                        element,
+                        new FrameWaitForFunctionOptions { Timeout = milliseconds }).ConfigureAwait(false);
+                } else
+                {
+                    var elementState = state switch
+                    {
+                        WaitForSelectorState.Hidden => ElementState.Hidden,
+                        WaitForSelectorState.Visible => ElementState.Visible,
+                        _ => throw new ArgumentOutOfRangeException(nameof(state)),
+                    };
+                    await element.WaitForElementStateAsync(elementState, new ElementHandleWaitForElementStateOptions { Timeout = milliseconds }).ConfigureAwait(false);
+                }
+            }
+        } finally
+        {
+            foreach (var element in elements)
+            {
+                await element.DisposeAsync().ConfigureAwait(false);
+            }
         }
     }
 
