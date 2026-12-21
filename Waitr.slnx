@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Waitr/Waitr.csproj" />
+  <Project Path="src/Waitr.Selenium/Waitr.Selenium.csproj" />
+  <Project Path="src/Waitr.Playwright/Waitr.Playwright.csproj" />
+  <Project Path="src/Waitr.Tests/Waitr.Tests.csproj" />
+</Solution>

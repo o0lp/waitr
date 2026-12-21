@@ -1,0 +1,65 @@
+using Microsoft.Playwright;
+
+namespace Waitr.Playwright;
+
+/// <summary>Playwright waits independent of any application-specific page object.</summary>
+public static class PlaywrightWait
+{
+    /// <summary>Waits sequentially for each locator in a snapshot to reach the given state.</summary>
+    /// <remarks>The timeout applies separately to each locator. Elements added after the count are not included.</remarks>
+    /// <param name="locator">The locator to snapshot.</param>
+    /// <param name="state">The desired selector state.</param>
+    /// <param name="timeout">Maximum time per element.</param>
+    /// <returns>A task representing the wait.</returns>
+    public static async Task ForAllAsync(ILocator locator, WaitForSelectorState state, TimeSpan timeout)
+    {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(locator);
+#else
+        if (locator is null)
+        {
+            throw new ArgumentNullException(nameof(locator));
+        }
+#endif
+
+        var milliseconds = Milliseconds(timeout);
+        var count = await locator.CountAsync().ConfigureAwait(false);
+        for (var index = 0; index < count; index++)
+        {
+            await locator.Nth(index).WaitForAsync(new LocatorWaitForOptions { State = state, Timeout = milliseconds }).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Waits until the document is complete and any detected jQuery and AngularJS requests are idle.</summary>
+    /// <remarks>Angular readiness applies to AngularJS 1.x, not modern Angular.</remarks>
+    /// <param name="page">The page to inspect.</param>
+    /// <param name="timeout">The maximum wait.</param>
+    /// <returns>A task representing the wait.</returns>
+    public static async Task ForPageReadyAsync(IPage page, TimeSpan timeout)
+    {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(page);
+#else
+        if (page is null)
+        {
+            throw new ArgumentNullException(nameof(page));
+        }
+#endif
+
+        var milliseconds = Milliseconds(timeout);
+        await using var result = await page.WaitForFunctionAsync(
+            "() => document.readyState === 'complete' && (!window.jQuery || window.jQuery.active === 0) && (!window.angular || !!window.angular.element(document.body).injector() && window.angular.element(document.body).injector().get('$http').pendingRequests.length === 0)",
+            null,
+            new PageWaitForFunctionOptions { Timeout = milliseconds }).ConfigureAwait(false);
+    }
+
+    private static float Milliseconds(TimeSpan timeout)
+    {
+        if (timeout <= TimeSpan.Zero || timeout.TotalMilliseconds > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(timeout));
+        }
+
+        return (float)timeout.TotalMilliseconds;
+    }
+}
