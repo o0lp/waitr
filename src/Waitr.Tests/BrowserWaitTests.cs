@@ -207,4 +207,14 @@ public sealed class BrowserWaitTests
         _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator, WaitForSelectorState.Hidden, TimeSpan.Zero))).ThrowsExactlyAsync<ArgumentOutOfRangeException>();
         _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator, WaitForSelectorState.Hidden, TimeSpan.FromDays(30)))).ThrowsExactlyAsync<ArgumentOutOfRangeException>();
     }
+
+    [TestMethod]
+    public async Task PlaywrightEmptySnapshotSucceedsButStillValidatesState()
+    {
+        var locator = new Mock<ILocator>();
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync(Array.Empty<IElementHandle>());
+        await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Visible, TimeSpan.FromSeconds(1));
+        _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(
+            locator.Object, (WaitForSelectorState)99, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<ArgumentOutOfRangeException>();
+    }
 }

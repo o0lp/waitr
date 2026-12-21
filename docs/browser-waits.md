@@ -42,11 +42,21 @@ The timeout applies per element; elements added after the snapshot are not
 included. Handles are disposed after the wait, including on failure. An empty
 snapshot succeeds immediately.
 
+An empty snapshot does not wait for elements to appear, including for `Visible`
+or `Attached`. Use native locator waits for that requirement. Invalid selector
+states are rejected before the snapshot is taken. Attachment-state deadlines
+are evaluated inside the page; browser transport or a blocked page can still
+delay completion.
+
 `ForPageReadyAsync` waits for document readiness and detected jQuery and
-AngularJS 1.x request activity. It is not a network-idle guarantee and does not
-cover modern Angular. Both methods propagate errors rather than silently
+AngularJS 1.x request activity across every detected injector. Loaded AngularJS
+without a bootstrapped injector continues waiting. This is not a network-idle
+guarantee and does not cover modern Angular, timers, rendering completion or
+arbitrary fetch requests. Both methods propagate errors rather than silently
 ignoring timeouts. For a locator, URL, load state, or an action and response,
 use Playwright's native APIs directly.
 
 The .NET Standard builds reference `System.Text.Json` 10.0.16 to replace the
-deprecated version transitively required by Playwright.
+deprecated version transitively required by Playwright. See the
+[compatibility guide](compatibility.md) for Framework host limitations and the
+intentional 1.0 behavioral corrections.
