@@ -13,6 +13,8 @@
   <PropertyGroup Condition="'$(WaitrForceNetStandard)' == 'true'">
     <DefineConstants>$(DefineConstants);WAITR_NETSTANDARD</DefineConstants>
     <WaitrStandardTarget Condition="'$(WaitrStandardTarget)' == ''">netstandard2.0</WaitrStandardTarget>
+    <OutputPath>bin\$(Configuration)\$(WaitrStandardTarget)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(WaitrStandardTarget)\</IntermediateOutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(WaitrForceNetStandard)' == 'true' and '$(WaitrStandardTarget)' == 'netstandard2.1'">
     <DefineConstants>$(DefineConstants);WAITR_NETSTANDARD21</DefineConstants>
