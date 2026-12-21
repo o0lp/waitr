@@ -5,8 +5,8 @@ namespace Waitr.Playwright;
 /// <summary>Playwright waits independent of any application-specific page object.</summary>
 public static class PlaywrightWait
 {
-    /// <summary>Waits sequentially for each locator in a snapshot to reach the given state.</summary>
-    /// <remarks>The timeout applies separately to each locator. Elements added after the count are not included.</remarks>
+    /// <summary>Waits sequentially for each element in a snapshot to reach the given state.</summary>
+    /// <remarks>The timeout applies separately to each element. Elements added after the snapshot are not included.</remarks>
     /// <param name="locator">The locator to snapshot.</param>
     /// <param name="state">The desired selector state.</param>
     /// <param name="timeout">Maximum time per element.</param>
@@ -23,10 +23,39 @@ public static class PlaywrightWait
 #endif
 
         var milliseconds = Milliseconds(timeout);
-        var count = await locator.CountAsync().ConfigureAwait(false);
-        for (var index = 0; index < count; index++)
+        var elements = await locator.ElementHandlesAsync().ConfigureAwait(false);
+        try
         {
-            await locator.Nth(index).WaitForAsync(new LocatorWaitForOptions { State = state, Timeout = milliseconds }).ConfigureAwait(false);
+            foreach (var element in elements)
+            {
+                if (state is WaitForSelectorState.Hidden or WaitForSelectorState.Visible)
+                {
+                    await element.WaitForElementStateAsync(
+                        state == WaitForSelectorState.Hidden ? ElementState.Hidden : ElementState.Visible,
+                        new ElementHandleWaitForElementStateOptions { Timeout = milliseconds }).ConfigureAwait(false);
+                } else
+                {
+                    var attached = state == WaitForSelectorState.Attached;
+                    if (!attached && state != WaitForSelectorState.Detached)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(state));
+                    }
+
+                    var reached = await element.EvaluateAsync<bool>(
+                        "async (element, options) => { const end = performance.now() + options.timeout; while (element.isConnected !== options.attached) { const remaining = end - performance.now(); if (remaining <= 0) return false; await new Promise(resolve => setTimeout(resolve, Math.min(50, remaining))); } return true; }",
+                        new { attached, timeout = milliseconds }).ConfigureAwait(false);
+                    if (!reached)
+                    {
+                        throw new TimeoutException($"Timeout {milliseconds}ms exceeded while waiting for element to be {state}.");
+                    }
+                }
+            }
+        } finally
+        {
+            foreach (var element in elements)
+            {
+                await element.DisposeAsync().ConfigureAwait(false);
+            }
         }
     }
 

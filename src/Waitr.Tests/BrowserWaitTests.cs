@@ -84,22 +84,71 @@ public sealed class BrowserWaitTests
     public async Task PlaywrightWaitsForSnapshotAndPropagatesErrors()
     {
         var locator = new Mock<ILocator>();
-        var element = new Mock<ILocator>();
-        locator.Setup(value => value.CountAsync()).ReturnsAsync(2);
-        locator.Setup(value => value.Nth(It.IsAny<int>())).Returns(element.Object);
+        var element = new Mock<IElementHandle>();
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync(new[] { element.Object, element.Object });
         var calls = 0;
-        element.Setup(value => value.WaitForAsync(It.IsAny<LocatorWaitForOptions>()))
-            .Callback<LocatorWaitForOptions>(options =>
+        element.Setup(value => value.WaitForElementStateAsync(It.IsAny<ElementState>(), It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .Callback<ElementState, ElementHandleWaitForElementStateOptions>((state, options) =>
             {
-                options.State.IsEqualTo(WaitForSelectorState.Hidden);
+                state.IsEqualTo(ElementState.Hidden);
                 options.Timeout.IsEqualTo(1000f);
                 calls++;
             })
             .Returns(Task.CompletedTask);
         await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1));
         calls.IsEqualTo(2);
-        element.Setup(value => value.WaitForAsync(It.IsAny<LocatorWaitForOptions>())).ThrowsAsync(new TimeoutException());
+        element.Setup(value => value.WaitForElementStateAsync(It.IsAny<ElementState>(), It.IsAny<ElementHandleWaitForElementStateOptions>())).ThrowsAsync(new TimeoutException());
         _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<TimeoutException>();
+    }
+
+    [TestMethod]
+    public async Task PlaywrightWaitsForOriginalElementAfterEarlierMatchIsRemoved()
+    {
+        var first = new Mock<IElementHandle>();
+        var second = new Mock<IElementHandle>();
+        var matches = new List<IElementHandle> { first.Object, second.Object };
+        var locator = new Mock<ILocator>();
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync(() => matches.ToArray());
+        first.Setup(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .Callback(() => matches.RemoveAt(0))
+            .Returns(Task.CompletedTask);
+        second.Setup(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .ThrowsAsync(new TimeoutException());
+
+        _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Hidden, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<TimeoutException>();
+        second.Verify(value => value.WaitForElementStateAsync(ElementState.Hidden, It.IsAny<ElementHandleWaitForElementStateOptions>()), Times.Once);
+        first.Verify(value => value.DisposeAsync(), Times.Once);
+        second.Verify(value => value.DisposeAsync(), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task PlaywrightWaitsForSnapshotAttachmentStates()
+    {
+        var element = new Mock<IElementHandle>();
+        var locator = new Mock<ILocator>();
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync(new[] { element.Object });
+        element.Setup(value => value.EvaluateAsync<bool>(It.IsAny<string>(), It.IsAny<object>())).ReturnsAsync(true);
+
+        await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Attached, TimeSpan.FromSeconds(1));
+        await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Detached, TimeSpan.FromSeconds(1));
+        element.Verify(value => value.EvaluateAsync<bool>(It.IsAny<string>(), It.IsAny<object>()), Times.Exactly(2));
+
+        element.Setup(value => value.EvaluateAsync<bool>(It.IsAny<string>(), It.IsAny<object>())).ReturnsAsync(false);
+        _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Detached, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<TimeoutException>();
+        _ = await ((Func<Task>)(() => PlaywrightWait.ForAllAsync(locator.Object, (WaitForSelectorState)99, TimeSpan.FromSeconds(1)))).ThrowsExactlyAsync<ArgumentOutOfRangeException>();
+    }
+
+    [TestMethod]
+    public async Task PlaywrightWaitsForSnapshotVisibility()
+    {
+        var element = new Mock<IElementHandle>();
+        var locator = new Mock<ILocator>();
+        locator.Setup(value => value.ElementHandlesAsync()).ReturnsAsync(new[] { element.Object });
+        element.Setup(value => value.WaitForElementStateAsync(ElementState.Visible, It.IsAny<ElementHandleWaitForElementStateOptions>()))
+            .Returns(Task.CompletedTask);
+
+        await PlaywrightWait.ForAllAsync(locator.Object, WaitForSelectorState.Visible, TimeSpan.FromSeconds(1));
+        element.Verify(value => value.WaitForElementStateAsync(ElementState.Visible, It.IsAny<ElementHandleWaitForElementStateOptions>()), Times.Once);
     }
 
     [TestMethod]

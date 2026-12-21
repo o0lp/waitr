@@ -61,7 +61,7 @@ await PlaywrightWait.ForAllAsync(page.Locator(".spinner"),
 await PlaywrightWait.ForPageReadyAsync(page, TimeSpan.FromSeconds(10));
 ```
 
-`ForAllAsync` snapshots the number of matching elements and applies the timeout
+`ForAllAsync` snapshots the matching elements and applies the timeout
 to each element separately. `ForPageReadyAsync` polls document readiness and
 checks jQuery and AngularJS 1.x only when present; it is not a modern Angular
 network-idle guarantee. Both propagate errors and Playwright timeouts.
