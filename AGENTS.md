@@ -25,8 +25,9 @@ packages and is deliberately outside `Waitr.slnx`.
   `PackageValidationBaselineVersion`.
 - Every target must build: .NET Standard 2.0 and 2.1, and .NET 8 to 11.
 - Warnings are errors, and public members need XML documentation.
-- Exclude tests of new API from the baseline consumer, as
-  `WaiterConsumerTests.cs` is in `Waitr.PackageTests.csproj`.
+- Put package tests of API newer than the baseline in their own file, and exclude it
+  in `Waitr.PackageTests.csproj` with a `<Compile Remove>` conditioned on
+  `'$(WaitrBaseline)' == 'true'`. The baseline consumer cannot compile it.
 - Do not create tags or publish packages. A `v*` tag starts a release.
 
 ## Checks
