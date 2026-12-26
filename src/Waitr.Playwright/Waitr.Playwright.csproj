@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
-    <Description>Reusable Playwright locator and page readiness waits.</Description>
-    <PackageTags>playwright;waiting;testing</PackageTags>
+    <Description>Playwright for .NET waits for every element matched by a locator, plus document, jQuery and AngularJS page readiness.</Description>
+    <PackageTags>playwright;wait;waiting;locator;page-ready;ui-testing;e2e;test-automation;testing</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <WarningsAsErrors>$(WarningsAsErrors);1591</WarningsAsErrors>
   </PropertyGroup>

@@ -1,9 +1,11 @@
 # Copilot repository instructions
 
-## Documentation audit for pull requests
+Follow [AGENTS.md](../AGENTS.md), which holds the rules for every coding agent in this
+repository. The most important ones:
 
-Before creating or finalizing every pull request:
-
-- Audit the repository's documentation, including the README and any docs directory, against the current implementation and the changes in the PR.
-- Update documentation affected by the PR, and correct other stale or inaccurate documentation when appropriate. Report unrelated issues that are outside the PR's scope.
-- In the PR description, summarize the documentation audit and updates. If no updates are needed, explain why; disclose anything that could not be verified.
+- Never break consumers of the published packages. Add API; do not change or remove it.
+- Keep `src/Waitr` free of dependencies, and keep all six target frameworks building.
+- Before creating or finalizing a pull request, audit the README, `docs/`,
+  `changelog.md` and the agent instructions against the implementation. Update what is
+  stale and summarize the audit in the pull request description.
+- Never create tags or publish packages.

@@ -22,6 +22,41 @@ Synchronous predicates cannot be interrupted while executing and a successful
 predicate can finish after the deadline. The first call occurs on the caller's
 context; subsequent calls are not guaranteed to use it.
 
+## Waiter
+
+`Waiter` (since 1.1) holds a timeout and interval and has the same polling methods as
+`Wait`, with more control over conditions and failures.
+
+```csharp
+var waiter = new Waiter(TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(200))
+{
+    Description = "the API to become healthy",
+    IgnoreException = error => error is HttpRequestException,
+};
+
+await waiter.UntilAsync(async token =>
+{
+    using var response = await client.GetAsync("/health", token);
+    return response.IsSuccessStatusCode;
+}, cancellationToken);
+```
+
+- **Asynchronous conditions.** `TryUntilAsync`, `UntilAsync` and `WhileAsync` accept
+  `Func<CancellationToken, Task<bool>>` as well as `Func<bool>`. Pass the token on,
+  because it is what lets the timeout interrupt a call in progress.
+- **`Description`** completes the timeout message:
+  `Timed out after 00:00:30 waiting for the API to become healthy (attempts: 148).`
+  Do not put secrets in it, since the message usually reaches test logs.
+- **`IgnoreException`** returns true for exceptions that count as an unsuccessful
+  attempt. If the last completed attempt threw one, it is the `InnerException` of
+  the `TimeoutException`. Keep the filter narrow so real failures still surface at
+  once. It never suppresses caller cancellation.
+
+`Waiter` validates its durations when it is created, using the limits above.
+A wait reads the settings when it starts, so one instance can be shared.
+Synchronous conditions keep the soft deadline described above. Asynchronous ones
+follow the `UntilValueAsync` rules below.
+
 ## Asynchronous values
 
 ```csharp

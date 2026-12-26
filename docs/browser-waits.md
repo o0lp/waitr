@@ -59,4 +59,4 @@ use Playwright's native APIs directly.
 The .NET Standard builds reference `System.Text.Json` 10.0.16 to replace the
 deprecated version transitively required by Playwright. See the
 [compatibility guide](compatibility.md) for Framework host limitations and the
-intentional 1.0 behavioral corrections.
+behavioral corrections made in 1.0.

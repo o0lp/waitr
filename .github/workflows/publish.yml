@@ -81,7 +81,7 @@ jobs:
       - name: Generate per-package CycloneDX SBOMs
         shell: bash
         run: |
-          dotnet tool install --global CycloneDX
+          dotnet tool install --global CycloneDX --version 6.3.2
           mkdir sbom
           for p in Waitr Waitr.Selenium Waitr.Playwright; do
             dotnet-CycloneDX "src/$p/$p.csproj" -o sbom -fn "$p.sbom.json" -F Json

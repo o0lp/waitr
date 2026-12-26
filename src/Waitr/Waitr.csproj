@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
-    <Description>Framework-neutral asynchronous condition and value polling.</Description>
-    <PackageTags>waiting;polling;async;testing</PackageTags>
+    <Description>Wait for a condition or value in .NET tests without Thread.Sleep: async polling with timeouts, cancellation, clear timeout messages and no dependencies. Works with any test framework.</Description>
+    <PackageTags>wait;waiting;polling;async;timeout;eventually;flaky-tests;integration-testing;test-automation;testing</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <WarningsAsErrors>$(WarningsAsErrors);1591</WarningsAsErrors>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
   </PropertyGroup>
 </Project>

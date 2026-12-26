@@ -9,6 +9,8 @@ below provide the full signatures and member comments.
 | `Wait.TryUntilAsync` | Poll a condition and return false on timeout | [Wait.cs](../src/Waitr/Wait.cs) |
 | `Wait.UntilAsync`, `Wait.WhileAsync` | Poll a condition and throw on timeout | [Wait.cs](../src/Waitr/Wait.cs) |
 | `Wait.UntilValueAsync<T>` | Poll an async value provider until its result matches | [Wait.cs](../src/Waitr/Wait.cs) |
+| `Waiter` | Reusable wait settings: timeout, interval, description and ignored exceptions | [Waiter.cs](../src/Waitr/Waiter.cs) |
+| `Waiter.TryUntilAsync`, `UntilAsync`, `WhileAsync`, `UntilValueAsync<T>` | Poll sync or async conditions and values with descriptive timeouts | [Waiter.cs](../src/Waitr/Waiter.cs) |
 | `TaskOperations.ForEachAsync<T>` | Await asynchronous actions for a collection | [TaskOperations.cs](../src/Waitr/TaskOperations.cs) |
 | `SeleniumWait.Create` | Create a configurable Selenium explicit wait | [SeleniumWait.cs](../src/Waitr.Selenium/SeleniumWait.cs) |
 | `SeleniumWait.UseImplicitWait` | Temporarily change a driver's implicit wait | [SeleniumWait.cs](../src/Waitr.Selenium/SeleniumWait.cs) |

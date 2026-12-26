@@ -1,9 +1,7 @@
-using System.Diagnostics;
-
 namespace Waitr;
 
 /// <summary>Asynchronous, cancellation-aware polling helpers.</summary>
-public static class Wait
+public static partial class Wait
 {
     /// <summary>Waits asynchronously for the specified duration.</summary>
     /// <param name="duration">The delay, or <see cref="Timeout.InfiniteTimeSpan"/>.</param>
@@ -37,41 +35,8 @@ public static class Wait
 #endif
 
         Validate(timeout, interval);
-        var clock = Stopwatch.StartNew();
-        var first = true;
-        while (true)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!first && timeout != Timeout.InfiniteTimeSpan && clock.Elapsed >= timeout)
-            {
-                return false;
-            }
-
-            first = false;
-            var matched = condition();
-            cancellationToken.ThrowIfCancellationRequested();
-            if (matched)
-            {
-                return true;
-            }
-
-            var delay = interval;
-            if (timeout != Timeout.InfiniteTimeSpan)
-            {
-                var remaining = timeout - clock.Elapsed;
-                if (remaining <= TimeSpan.Zero)
-                {
-                    return false;
-                }
-
-                if (remaining < delay)
-                {
-                    delay = remaining;
-                }
-            }
-
-            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
-        }
+        var result = await PollAsync(condition, timeout, interval, null, cancellationToken).ConfigureAwait(false);
+        return result.Matched;
     }
 
     /// <summary>Polls until the condition succeeds, throwing if the timeout expires.</summary>
@@ -151,36 +116,13 @@ public static class Wait
 #endif
 
         Validate(timeout, interval);
-        using var timeoutSource = new CancellationTokenSource();
-        if (timeout != Timeout.InfiniteTimeSpan)
-        {
-            timeoutSource.CancelAfter(timeout);
-        }
-
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(timeoutSource.Token, cancellationToken);
-        try
-        {
-            while (true)
-            {
-                linked.Token.ThrowIfCancellationRequested();
-                var value = await getValue(linked.Token).ConfigureAwait(false);
-                linked.Token.ThrowIfCancellationRequested();
-                var matched = condition(value);
-                linked.Token.ThrowIfCancellationRequested();
-                if (matched)
-                {
-                    return value;
-                }
-
-                await Task.Delay(interval, linked.Token).ConfigureAwait(false);
-            }
-        } catch (OperationCanceledException) when (timeoutSource.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
-        {
-            throw new TimeoutException("The condition did not succeed before the timeout.");
-        }
+        var result = await PollValueAsync(getValue, condition, timeout, interval, null, cancellationToken).ConfigureAwait(false);
+        return result.Matched
+            ? result.Value
+            : throw new TimeoutException("The condition did not succeed before the timeout.");
     }
 
-    private static void Validate(TimeSpan timeout, TimeSpan interval)
+    internal static void Validate(TimeSpan timeout, TimeSpan interval)
     {
         if ((timeout < TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan) || timeout.TotalMilliseconds > int.MaxValue)
         {

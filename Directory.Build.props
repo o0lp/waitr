@@ -8,8 +8,9 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>o0lp</Authors>
+    <Copyright>Copyright (c) o0lp</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
@@ -22,7 +23,8 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <EnablePackageValidation Condition="'$(IsPackable)' != 'false'">true</EnablePackageValidation>
-    <PackageValidationBaselinePath Condition="'$(IsPackable)' != 'false'">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'artifacts', 'baseline', '$(MSBuildProjectName).0.1.0.nupkg'))</PackageValidationBaselinePath>
+    <!-- The last version published on NuGet.org. Raise it after each release so accidental breaking changes fail the pack. -->
+    <PackageValidationBaselineVersion Condition="'$(IsPackable)' != 'false'">1.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Link="README.md" />
