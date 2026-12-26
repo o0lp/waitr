@@ -2,7 +2,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Waitr.PackageTests;
 
-/// <summary>Covers APIs added after the package validation baseline, so it is excluded from the baseline consumer.</summary>
 [TestClass]
 public sealed class WaiterConsumerTests
 {

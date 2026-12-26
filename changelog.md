@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-26)
 
 No breaking changes: every 1.0.0 API, default, message and target framework is
 unchanged.

@@ -19,7 +19,7 @@
     <PackageReference Include="Waitr" Version="$(Version)" ExcludeAssets="$(WaitrExcludeAssets)" GeneratePathProperty="true" />
     <PackageReference Include="Waitr.Selenium" Version="$(Version)" ExcludeAssets="$(WaitrExcludeAssets)" GeneratePathProperty="true" />
     <PackageReference Include="Waitr.Playwright" Version="$(Version)" ExcludeAssets="$(WaitrExcludeAssets)" GeneratePathProperty="true" />
-    <PackageReference Include="Softly" Version="0.4.0" />
+    <PackageReference Include="Softly" Version="1.1.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
@@ -37,9 +37,6 @@
   <ItemGroup Condition="'$(WaitrLegacyHost)' == 'true'">
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Compile Remove="RealBrowserTests.cs" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(WaitrBaseline)' == 'true'">
-    <Compile Remove="WaiterConsumerTests.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(WaitrBrowserTests)' != 'true'">
     <Compile Remove="RealBrowserTests.cs" />
