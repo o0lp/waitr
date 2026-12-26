@@ -37,6 +37,6 @@ baseline.
 
 1. Set `PackageValidationBaselineVersion` in `Directory.Build.props` to the version
    just published, and raise `Version` for the next one.
-2. Remove the `WaitrBaseline` exclusion in `tests/Waitr.PackageTests` for tests of
+2. Remove any `WaitrBaseline` exclusion in `tests/Waitr.PackageTests` for tests of
    APIs that the new baseline now contains.
 3. Replace "unreleased" in `changelog.md` with the release date.
