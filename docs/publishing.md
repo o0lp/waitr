@@ -3,11 +3,10 @@
 The [publish workflow](../.github/workflows/publish.yml) builds, tests, and
 packs on a `vX.Y.Z` tag matching the version in `Directory.Build.props`.
 Before any publishing job, Windows and Linux validate coverage above 91%,
-both Standard source assets, the hash-pinned released 0.1.0 API baseline,
+both Standard source assets, API compatibility with the last published version,
 installed-package consumers, and real browser fixtures. Dependency audits
 reject vulnerable or deprecated shipped dependencies. Package upload includes
-only `artifacts/packages`, not downloaded baselines, test fixtures or caches.
-Its
+only `artifacts/packages`, not test fixtures or caches. Its
 separate `publish` job uses the `nuget` GitHub environment, attests packages,
 generates CycloneDX SBOMs, signs in with `NuGet/login@v1` using OIDC, pushes
 packages, and attaches artifacts to a GitHub release.
@@ -30,7 +29,14 @@ continues to reference the commit where it was created.
 
 See the [README build and test instructions](../README.md#build-and-test)
 and [compatibility guide](compatibility.md) before creating a release.
-Run `pwsh -File eng/Test-Packages.ps1` instead of a bare `dotnet pack` on a
-fresh checkout: the package baseline files must be downloaded and verified
-first. A missing baseline or an unexpected download hash must fail validation;
-do not disable the gate or replace the baseline with a source rebuild.
+Run `pwsh -File eng/Test-Packages.ps1` before tagging. If package validation
+reports a breaking change, fix the change; do not suppress the error or lower the
+baseline.
+
+## After a release
+
+1. Set `PackageValidationBaselineVersion` in `Directory.Build.props` to the version
+   just published, and raise `Version` for the next one.
+2. Remove the `WaitrBaseline` exclusion in `tests/Waitr.PackageTests` for tests of
+   APIs that the new baseline now contains.
+3. Replace "unreleased" in `changelog.md` with the release date.

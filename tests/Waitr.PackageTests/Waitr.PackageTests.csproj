@@ -38,6 +38,9 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Compile Remove="RealBrowserTests.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(WaitrBaseline)' == 'true'">
+    <Compile Remove="WaiterConsumerTests.cs" />
+  </ItemGroup>
   <ItemGroup Condition="'$(WaitrBrowserTests)' != 'true'">
     <Compile Remove="RealBrowserTests.cs" />
   </ItemGroup>

@@ -32,6 +32,16 @@ if (!available)
 }
 ```
 
+To await an asynchronous condition and get a readable failure, use a `Waiter`:
+
+```csharp
+var waiter = new Waiter(TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(100))
+{
+    Description = "the service to start",
+};
+await waiter.UntilAsync(token => service.IsReadyAsync(token), cancellationToken);
+```
+
 Use `Wait.UntilAsync` to throw on timeout, or `Wait.WhileAsync` to wait for a
 condition to become false. For an asynchronous value provider, use
 `Wait.UntilValueAsync`. See [Polling and task operations](polling.md) for

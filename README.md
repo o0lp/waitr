@@ -3,11 +3,39 @@
 <img src="https://raw.githubusercontent.com/o0lp/waitr/main/icon.png" alt="A black and white waiter holding a clock on a platter" width="128" height="128">
 
 [![CI](https://github.com/o0lp/waitr/actions/workflows/ci.yml/badge.svg)](https://github.com/o0lp/waitr/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/Waitr.svg?label=nuget)](https://www.nuget.org/packages/Waitr)
+[![Downloads](https://img.shields.io/nuget/dt/Waitr.svg)](https://www.nuget.org/packages/Waitr)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/o0lp/waitr/blob/main/LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/greggismonb)
 
-Reusable waiting helpers for .NET. Each package targets .NET Standard 2.0 and 2.1
+**Wait for a condition in .NET tests without `Thread.Sleep`.** Waitr polls until
+something is true, stops when you cancel it, and tells you what it was waiting
+for when it times out.
+
+```csharp
+using Waitr;
+
+// Waiter requires Waitr 1.1 or later.
+var waiter = new Waiter(TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(200))
+{
+    Description = "order 42 to ship",
+    IgnoreException = error => error is HttpRequestException,
+};
+await waiter.UntilAsync(token => orders.IsShippedAsync(42, token), cancellationToken);
+// On timeout: TimeoutException: Timed out after 00:00:30 waiting for order 42 to ship (attempts: 148).
+```
+
+## Install
+
+```shell
+dotnet add package Waitr             # polling, no dependencies
+dotnet add package Waitr.Selenium    # Selenium WebDriver waits
+dotnet add package Waitr.Playwright  # Playwright waits
+```
+
+The packages are independent, and work with MSTest, NUnit, xUnit or no test
+framework at all. Each package targets .NET Standard 2.0 and 2.1
 and .NET 8, 9, 10 and 11. Browser dependencies are isolated:
 
 - **Waitr**: asynchronous delays and condition/value polling; no browser dependency.
@@ -20,7 +48,7 @@ small cross-target API. It is not a retry-policy engine: use
 [Selenium's native waits](https://www.selenium.dev/documentation/webdriver/waits/)
 for driver conditions, and
 [Playwright's auto-waiting](https://playwright.dev/dotnet/docs/actionability)
-for actions. See the [1.0 compatibility and release guide](https://github.com/o0lp/waitr/blob/main/docs/compatibility.md)
+for actions. See the [compatibility guide](https://github.com/o0lp/waitr/blob/main/docs/compatibility.md)
 for the supported boundary and validation requirements.
 
 > **Support Waitr.** Waitr is free and MIT licensed. If it saves your team time,
@@ -30,7 +58,7 @@ for the supported boundary and validation requirements.
 ## Documentation
 
 The [Waitr documentation guide](https://github.com/o0lp/waitr/blob/main/docs/index.md) covers installation, polling,
-browser waits, migration, API references, and publishing.
+browser waits, API references, and publishing.
 
 ## Usage
 
@@ -59,13 +87,20 @@ evaluates a synchronous condition once; the asynchronous value wait can time out
 before its first evaluation. Intervals must be positive and the maximum finite
 timeout and interval are 2,147,483,647 milliseconds. Poll intervals must be at
 least one millisecond. Callbacks are not automatically dispatched to the thread
-pool: their first invocation occurs on the caller's context, unlike the old
-`TaskEx` methods.
+pool: their first invocation occurs on the caller's context.
 
-Asynchronous boolean conditions already fit `UntilValueAsync` without a new
-overload: `await Wait.UntilValueAsync(token => IsReadyAsync(token), ready => ready,
-timeout, interval, cancellationToken)`. Callbacks run sequentially and exceptions
-are not automatically retried.
+Callbacks run sequentially, and exceptions are not retried unless you opt in.
+
+### Waiter
+
+`Waiter` (since 1.1) is a reusable wait with the same polling methods. It adds
+asynchronous conditions, a `Description` for the timeout message, and an
+`IgnoreException` filter for errors that are expected while something starts.
+The ignored exception from the last completed attempt becomes the
+`TimeoutException`'s inner exception. Caller cancellation is never ignored. See
+[Polling](https://github.com/o0lp/waitr/blob/main/docs/polling.md#waiter).
+
+### Selenium
 
 ```csharp
 using OpenQA.Selenium;
@@ -81,6 +116,8 @@ using (SeleniumWait.UseImplicitWait(driver, TimeSpan.Zero))
 
 The scope restores the previous implicit wait on disposal. The driver's timeout
 is shared mutable state: do not overlap scopes on the same driver.
+
+### Playwright
 
 ```csharp
 using Microsoft.Playwright;
@@ -101,25 +138,6 @@ matches; use native locator waits when an element must appear.
 For .NET Standard targets, the Playwright package explicitly references
 `System.Text.Json` 10.0.16 to avoid its dependency's deprecated 6.0.10 version.
 
-## Migration from Upmc.Automation
-
-| Old API | Replacement and semantic difference |
-| --- | --- |
-| `Helper.Wait(seconds)`, `ApplicationTimeouts.WaitForCustomTaskAsync()` | `Wait.DelayAsync(TimeSpan, token)`; choose an explicit duration instead of the application-specific enum. |
-| `TaskEx.WaitFor`, `WaitUntil`, `WaitWhile`, `WaitUntilConditionMet`, `WaitUntilTaskCompletes` | `Wait.TryUntilAsync`, `UntilAsync`, or `WhileAsync`. Timeout and cancellation are explicit; exceptions are propagated and no background worker is left running. |
-| `TaskEx.WaitUntil<T>` and `WaitUntil<T, TResult>` | `Wait.UntilValueAsync`, followed by the success callback if needed. Timeout throws rather than returning an ambiguous default; providers must cooperate with cancellation. |
-| `TaskEx.AsTaskResultAsync` | Use `Task.FromResult` directly. |
-| `ListExtensions.ForEachAsync` | `TaskOperations.ForEachAsync` invokes the action for each item and awaits all actions. The old implementation ignored its action entirely. |
-| `FluentWait`, `FluentWaitBuilder`, Selenium `WaitFor`, `WaitForCondition`, `WaitUntil` and `WaitForThisCondition` | `SeleniumWait.Create(...).Until(...)`; configure ignored exception types on the returned Selenium wait. Timeout exceptions are not swallowed and implicit waits are not changed automatically. |
-| `ImplicitWaitManager` | `SeleniumWait.UseImplicitWait`; only the implicit timeout is modified and restored. |
-| Selenium locator visibility, existence, stale, clickability, alert, and animation helpers | Use `SeleniumWait.Create(...).Until(...)` with an appropriate Selenium predicate; application-specific `WebLocator`, `WebControl`, mobile and input-simulation types are not included. |
-| Selenium document, jQuery, and Angular readiness helpers | Supply a suitable JavaScript predicate to Selenium's explicit wait for the application's supported framework. |
-| Playwright `WaitForAll` | `PlaywrightWait.ForAllAsync`. The snapshot and per-element timeout are preserved; errors now propagate. |
-| Playwright DOM/jQuery/AngularJS complete-page helpers | `PlaywrightWait.ForPageReadyAsync`; this actually polls rather than taking a single evaluation snapshot. |
-| Playwright locator, URL, load-state and action/response wrappers | Use Playwright's `ILocator.WaitForAsync`, `IPage.WaitForURLAsync`, `WaitForLoadStateAsync`, and `RunAndWaitForResponseAsync` directly. Pass Playwright options in milliseconds; native errors propagate. |
-| Playwright preloader, page-loading indicators and login waits | Use the native locator waits with selectors supplied by the consuming application. No organization-specific selectors or logging are embedded. |
-| Keyboard/mouse `Sleep` wrappers | Use `Wait.DelayAsync` and await it; unlike the old wrappers, the caller actually waits. |
-
 Neither browser package changes the global implicit timeout as a side effect of
 an explicit wait. Native browser APIs remain available for browser-specific
 conditions and response matching.
@@ -138,13 +156,18 @@ dotnet test src/Waitr.Tests -c Release -f net8.0 -p:WaitrForceNetStandard=true -
 ```
 
 Before release, run `pwsh -File eng/Test-Coverage.ps1` after the normal test
-suite, then `pwsh -File eng/Test-Packages.ps1`. The latter downloads hash-pinned
-0.1.0 release baselines and an AngularJS test fixture, packs all six TFMs, checks
+suite, then `pwsh -File eng/Test-Packages.ps1`. The latter downloads a
+hash-pinned AngularJS test fixture, compares each package with the last version
+published on NuGet.org, packs all six TFMs, checks
 package contents and icons, and tests installed packages and real browsers.
 It requires network access, Chrome (Selenium Manager resolves its driver),
 and Playwright Chromium (installed by the script). On Windows it also runs a
 net472-targeted smoke consumer on the installed .NET Framework runtime.
 It never publishes packages or creates tags.
+
+See [CONTRIBUTING.md](https://github.com/o0lp/waitr/blob/main/CONTRIBUTING.md) to
+propose a change and [SECURITY.md](https://github.com/o0lp/waitr/blob/main/SECURITY.md)
+to report a vulnerability.
 
 Publishing requires a `vX.Y.Z` tag matching the version and separately configured
 NuGet trusted publishing, `NUGET_USER`, and the protected `nuget` environment.

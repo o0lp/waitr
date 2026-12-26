@@ -1,0 +1,47 @@
+# Agent instructions
+
+Guidance for AI coding agents and Copilot working in this repository. People should
+start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What this repository ships
+
+Three NuGet packages that share one version, set in `Directory.Build.props`:
+
+- `src/Waitr`: polling. It has no dependencies and must stay that way.
+- `src/Waitr.Selenium` and `src/Waitr.Playwright`: thin browser helpers. Prefer the
+  native Selenium or Playwright API over wrapping it.
+
+`src/Waitr.Tests` holds the unit tests. `tests/Waitr.PackageTests` tests the packed
+packages and is deliberately outside `Waitr.slnx`.
+
+## Rules
+
+- **Never break a consumer.** Do not remove, rename or change a public signature,
+  parameter name, default, target framework, exception type, message or timing.
+  Add new API alongside the old. Adding a parameter to a public method is breaking,
+  even an optional one. Adding an overload to an existing method can break source
+  too, so prefer a new method or type.
+- Do not suppress package validation errors or lower
+  `PackageValidationBaselineVersion`.
+- Every target must build: .NET Standard 2.0 and 2.1, and .NET 8 to 11.
+- Warnings are errors, and public members need XML documentation.
+- Exclude tests of new API from the baseline consumer, as
+  `WaiterConsumerTests.cs` is in `Waitr.PackageTests.csproj`.
+- Do not create tags or publish packages. A `v*` tag starts a release.
+
+## Checks
+
+Run the commands in [CONTRIBUTING.md](CONTRIBUTING.md#build-and-test) before opening
+a pull request.
+
+## Documentation
+
+Documentation is part of every change. Before creating or finalizing a pull request:
+
+- Compare the README, `docs/`, `changelog.md` and this file with the implementation.
+- Update what the change affects, and fix stale statements you find. Report
+  unrelated issues that are out of scope.
+- The README is also the NuGet page for all three packages, so use absolute links
+  in it.
+- Summarize the documentation audit in the pull request description. If nothing
+  needed updating, say why, and disclose anything you could not verify.

@@ -19,16 +19,8 @@ function Get-VerifiedFile($Url, $Path, $Hash) {
 
 Push-Location $root
 try {
-    New-Item artifacts\baseline -ItemType Directory -Force | Out-Null
-    $baselines = @{
-        'Waitr' = 'E50CC6F006689B99AFDE7BBB0C21CCDAC20505AD418B9C101B7B084AB79E9845'
-        'Waitr.Selenium' = '004A7738D25C45851408C38BF18C3EEDE941AEEDE8446E45EBA75EDA8172AA79'
-        'Waitr.Playwright' = 'A35FDC3C0EB47824AC9D8D31712BD8CFF224510C07AC7F9056DAA5DA59F5A4A3'
-    }
-    foreach ($name in $baselines.Keys) {
-        Get-VerifiedFile "https://github.com/o0lp/waitr/releases/download/v0.1.0/$name.0.1.0.nupkg" `
-            "artifacts\baseline\$name.0.1.0.nupkg" $baselines[$name]
-    }
+    New-Item artifacts -ItemType Directory -Force | Out-Null
+    $names = @('Waitr', 'Waitr.Selenium', 'Waitr.Playwright')
     Get-VerifiedFile 'https://code.angularjs.org/1.8.2/angular.min.js' 'artifacts\angular-1.8.2.min.js' `
         '24103AF48B9EE0409C9178CD92EBA5DC3CDF0C76827B7C265C4F6F681B4DC176'
 
@@ -36,9 +28,10 @@ try {
     Invoke-Dotnet pack Waitr.slnx -c Release -o $source
     [xml]$props = Get-Content Directory.Build.props
     $version = $props.Project.PropertyGroup.Version
+    $baseline = $props.Project.PropertyGroup.PackageValidationBaselineVersion.'#text'
     $frameworks = @('netstandard2.0', 'netstandard2.1', 'net8.0', 'net9.0', 'net10.0', 'net11.0')
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    foreach ($name in $baselines.Keys) {
+    foreach ($name in $names) {
         $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $source "$name.$version.nupkg"))
         try {
             foreach ($tfm in $frameworks) {
@@ -105,13 +98,12 @@ try {
     }
 
     $binaryOutput = Join-Path $root ("artifacts\binary-consumer-" + [Guid]::NewGuid().ToString('N'))
-    $baselineSource = Join-Path $root 'artifacts\baseline'
     $baselineCache = Join-Path $packages 'baseline'
-    Invoke-Dotnet test $project -c Release -f net8.0 '-p:Version=0.1.0' `
-        "-p:RestoreAdditionalProjectSources=$baselineSource" "-p:RestorePackagesPath=$baselineCache" `
+    Invoke-Dotnet test $project -c Release -f net8.0 "-p:Version=$baseline" '-p:WaitrBaseline=true' `
+        "-p:RestorePackagesPath=$baselineCache" `
         "-p:OutputPath=$binaryOutput$([IO.Path]::DirectorySeparatorChar)"
     $consumer = $binaryOutput
-    foreach ($name in $baselines.Keys) {
+    foreach ($name in $names) {
         $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $source "$name.$version.nupkg"))
         try {
             [IO.Compression.ZipFileExtensions]::ExtractToFile(

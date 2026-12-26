@@ -9,11 +9,8 @@ API behavior, and release setup.
 - [Polling and task operations](polling.md) — cancellation, timeouts, and asynchronous actions.
 - [Browser waits](browser-waits.md) — Selenium and Playwright usage and limitations.
 - [API reference map](api-reference.md) — public APIs and their source documentation.
-- [1.0 compatibility and release readiness](compatibility.md) — positioning, preserved contracts, behavioral fixes and host limitations.
+- [Compatibility](compatibility.md) — positioning, preserved contracts, evidence and host limitations.
 - [Publishing](publishing.md) — GitHub and NuGet trusted-publishing prerequisites.
-
-The [migration table](../README.md#migration-from-upmcautomation) maps the
-Upmc.Automation wrappers to Waitr or native browser APIs.
 
 ## Supported platforms
 
