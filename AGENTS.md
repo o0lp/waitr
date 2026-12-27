@@ -46,3 +46,14 @@ Documentation is part of every change. Before creating or finalizing a pull requ
   in it.
 - Summarize the documentation audit in the pull request description. If nothing
   needed updating, say why, and disclose anything you could not verify.
+
+## Website
+
+Waitr has a website and a tile on o0lp.com, both in [o0lp/o0lp-site](https://github.com/o0lp/o0lp-site).
+They describe the latest release.
+
+- When you prepare a release, also open a pull request there with the new version, guides and
+  examples. Follow [its guide](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
+  Merge it when the packages are on nuget.org.
+- When another change makes something on the site wrong, fix it there the same way.
+- In every pull request here, say what the website needs, or that it needs nothing.

@@ -40,3 +40,4 @@ baseline.
 2. Remove any `WaitrBaseline` exclusion in `tests/Waitr.PackageTests` for tests of
    APIs that the new baseline now contains.
 3. Replace "unreleased" in `changelog.md` with the release date.
+4. Update the website for the new version, as described in [Keep the sites in step](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
