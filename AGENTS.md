@@ -47,6 +47,14 @@ Documentation is part of every change. Before creating or finalizing a pull requ
 - Summarize the documentation audit in the pull request description. If nothing
   needed updating, say why, and disclose anything you could not verify.
 
+## Backlog
+
+Planned work is in [docs/BACKLOG.md](docs/BACKLOG.md), in the format of the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/docs/backlog-standard.md).
+
+- When asked what to do next, use its suggested order. A direct request from the owner comes first.
+- When asked for new work, look for it there first. If an item covers it, tell the owner which one. If not, add it with acceptance criteria before you build it.
+- Update the item in the same pull request. Tick it only when its acceptance criteria were checked, not when the code is written. Add follow-up work that you find but don't do.
+
 ## Website
 
 Waitr has a website and a tile on o0lp.com, both in [o0lp/o0lp-site](https://github.com/o0lp/o0lp-site).

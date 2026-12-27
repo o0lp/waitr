@@ -28,6 +28,8 @@ See the [compatibility guide](docs/compatibility.md).
 
 ## Pull requests
 
+- Planned work is in the [backlog](docs/BACKLOG.md). Add new work there before you
+  build it.
 - Branch from `main` and keep each pull request focused.
 - Add tests for new and changed behavior, including timeout, cancellation and
   exception paths.
