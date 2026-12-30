@@ -2,7 +2,9 @@
 
 Wait for a condition in a test instead of sleeping, and get a message that says what was missing when time runs out.
 
-> **Not released yet.** Until `waitr` is on PyPI, install it from a copy of this repository with `pip install ./python`.
+```shell
+pip install waitr
+```
 
 ```python
 from waitr import wait_until
