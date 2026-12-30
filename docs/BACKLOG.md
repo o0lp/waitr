@@ -15,7 +15,7 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 - [ ] **Waitr for Python (Python).** Built on 2026-12-30: all waits, for ordinary and asynchronous conditions. Acceptance criteria: it passes every case in `spec/` on Python 3.11 to 3.15; `pip install waitr` works from PyPI; the website has its guides.
 - [ ] **Browser waits in Python (Python).** Playwright and Selenium wait well themselves there, so first find out which helper of the C# packages is still missed. Acceptance criteria: the table in `spec/README.md` says for each helper what Python has or why it doesn't need it.
 - [ ] **Waitr for TypeScript and JavaScript (TypeScript).** On npm as `@o0lp/waitr`, the owner's choice on 2026-12-30. Built that day in `typescript/`. Acceptance criteria: it passes every case in `spec/` on Node.js 22 to 26 and on Windows; `npm install @o0lp/waitr` works; the website has its guides.
-- [ ] **Waitr for Java (Java).** Acceptance criteria: it passes every case in `spec/`.
+- [ ] **Waitr for Java (Java).** On Maven Central as `com.o0lp:waitr`. Built on 2026-12-30 in `java/`. Acceptance criteria: it passes every case in `spec/` on Java 17, 21 and 25 and on Windows; a project gets it from Maven Central; the website has its guides.
 
 ## Suggested order
 

@@ -55,3 +55,13 @@ It has its own version in `typescript/package.json`. The
 [TypeScript publish workflow](../.github/workflows/typescript-publish.yml) runs on a
 `typescript-vX.Y.Z` tag that matches it, tests the packed package, and publishes it
 to npm as `@o0lp/waitr` through a trusted publisher and the `npm` GitHub environment.
+
+## The Java package
+
+It has its own version in `java/pom.xml`. The
+[Java publish workflow](../.github/workflows/java-publish.yml) runs on a
+`java-vX.Y.Z` tag that matches it, tests the finished package, signs it, and sends it
+to Maven Central as `com.o0lp:waitr`. The `maven-central` GitHub environment has the
+secrets. A person then checks the upload at
+[central.sonatype.com](https://central.sonatype.com/publishing/deployments) and presses
+**Publish**. A published version can never be changed or removed.
