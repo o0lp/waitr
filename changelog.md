@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+No breaking changes: every 1.1.0 API, default, message and target framework is unchanged.
+
+- Add `Waitr.Diagnostics.WaitReport`: each timeout carries what was awaited, how long, how often it was
+  checked, and the last value or error. `ToBugReport()` writes it so that it can be pasted into a bug
+  tracker without editing.
+- Add `Waitr.Diagnostics.WaitRecorder`, which gives a test a report of each of its waits. Nothing is
+  recorded unless a test asks for it.
+- Link the packages to their website, <https://waitr.o0lp.com>.
+
 ## 1.1.0 (2026-12-26)
 
 No breaking changes: every 1.0.0 API, default, message and target framework is

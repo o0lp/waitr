@@ -28,6 +28,7 @@ packages and is deliberately outside `Waitr.slnx`.
 - Put package tests of API newer than the baseline in their own file, and exclude it
   in `Waitr.PackageTests.csproj` with a `<Compile Remove>` conditioned on
   `'$(WaitrBaseline)' == 'true'`. The baseline consumer cannot compile it.
+- A bug report is pasted without editing. Recording is opt-in, and a report never changes the exception or its message. See [docs/bug-reports.md](docs/bug-reports.md).
 - Do not create tags or publish packages. A `v*` tag starts a release.
 
 ## Checks

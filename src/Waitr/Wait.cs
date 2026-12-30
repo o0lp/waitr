@@ -1,3 +1,5 @@
+using Waitr.Diagnostics;
+
 namespace Waitr;
 
 /// <summary>Asynchronous, cancellation-aware polling helpers.</summary>
@@ -35,7 +37,7 @@ public static partial class Wait
 #endif
 
         Validate(timeout, interval);
-        var result = await PollAsync(condition, timeout, interval, null, cancellationToken).ConfigureAwait(false);
+        var result = await PollAsync(condition, timeout, interval, null, null, cancellationToken).ConfigureAwait(false);
         return result.Matched;
     }
 
@@ -52,9 +54,20 @@ public static partial class Wait
         TimeSpan interval,
         CancellationToken cancellationToken = default)
     {
-        if (!await TryUntilAsync(condition, timeout, interval, cancellationToken).ConfigureAwait(false))
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(condition);
+#else
+        if (condition is null)
         {
-            throw new TimeoutException("The condition did not succeed before the timeout.");
+            throw new ArgumentNullException(nameof(condition));
+        }
+#endif
+
+        Validate(timeout, interval);
+        var result = await PollAsync(condition, timeout, interval, null, null, cancellationToken).ConfigureAwait(false);
+        if (!result.Matched)
+        {
+            throw WaitReport.Attach(result.Report!, new TimeoutException("The condition did not succeed before the timeout."));
         }
     }
 
@@ -116,10 +129,10 @@ public static partial class Wait
 #endif
 
         Validate(timeout, interval);
-        var result = await PollValueAsync(getValue, condition, timeout, interval, null, cancellationToken).ConfigureAwait(false);
+        var result = await PollValueAsync(getValue, condition, timeout, interval, null, null, cancellationToken).ConfigureAwait(false);
         return result.Matched
             ? result.Value
-            : throw new TimeoutException("The condition did not succeed before the timeout.");
+            : throw WaitReport.Attach(result.Report!, new TimeoutException("The condition did not succeed before the timeout."));
     }
 
     internal static void Validate(TimeSpan timeout, TimeSpan interval)
