@@ -28,6 +28,12 @@ against that version, replaces only its three Waitr DLLs with the new net8.0
 assets, and reruns the already-compiled consumer. No suppression file waives API
 differences.
 
+## Changes in 1.2
+
+1.2 only adds the `Waitr.Diagnostics` namespace. Existing methods keep their timing, exceptions and message
+text. When a wait for a value times out, Waitr now calls `ToString` on the last value once, and ignores an
+exception from it.
+
 ## Changes in 1.1
 
 1.1 only adds the `Waiter` type. Existing methods keep their timing, exceptions and

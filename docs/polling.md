@@ -47,6 +47,7 @@ await waiter.UntilAsync(async token =>
 - **`Description`** completes the timeout message:
   `Timed out after 00:00:30 waiting for the API to become healthy (attempts: 148).`
   Do not put secrets in it, since the message usually reaches test logs.
+- For a report with the last value, see [Bug reports](bug-reports.md).
 - **`IgnoreException`** returns true for exceptions that count as an unsuccessful
   attempt. If the last completed attempt threw one, it is the `InnerException` of
   the `TimeoutException`. Keep the filter narrow so real failures still surface at

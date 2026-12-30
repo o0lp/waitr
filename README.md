@@ -26,6 +26,38 @@ await waiter.UntilAsync(token => orders.IsShippedAsync(42, token), cancellationT
 // On timeout: TimeoutException: Timed out after 00:00:30 waiting for order 42 to ship (attempts: 148).
 ```
 
+## Timeouts you can paste into a bug report
+
+"The condition did not succeed" is not a bug report. Waitr also keeps what it waited for, how
+long, how often it checked, and **the last value it saw**, and writes that as a report for Jira,
+Azure Boards or a GitHub issue. There is nothing to edit:
+
+````markdown
+# Timed out waiting for order 42 to ship
+
+## Steps to reproduce
+
+Wait for order 42 to ship, for at most 30 s. Check every 200 ms.
+
+## Expected result
+
+The wait for order 42 to ship succeeds within 30 s.
+
+## Actual result
+
+The wait timed out after 30 s, 148 attempts.
+
+**Last value:**
+
+```text
+Order { Status = Packed, Number = 42 }
+```
+````
+
+`WaitReport.From(exception)?.ToBugReport()` gives you this for any timeout (since 1.2). See
+[Bug reports](https://github.com/o0lp/waitr/blob/main/docs/bug-reports.md), or let
+[Softly.Automation](https://automation-framework.o0lp.com) add it to each failed test without code.
+
 ## Install
 
 ```shell
@@ -58,7 +90,8 @@ for the supported boundary and validation requirements.
 ## Documentation
 
 The [Waitr documentation guide](https://github.com/o0lp/waitr/blob/main/docs/index.md) covers installation, polling,
-browser waits, API references, and publishing.
+browser waits, bug reports, API references, and publishing. The guides are also at
+[waitr.o0lp.com](https://waitr.o0lp.com).
 
 ## Usage
 

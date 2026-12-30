@@ -28,13 +28,14 @@ packages and is deliberately outside `Waitr.slnx`.
 - Put package tests of API newer than the baseline in their own file, and exclude it
   in `Waitr.PackageTests.csproj` with a `<Compile Remove>` conditioned on
   `'$(WaitrBaseline)' == 'true'`. The baseline consumer cannot compile it.
+- A bug report is pasted without editing. Recording is opt-in, and a report never changes the exception or its message. See [docs/bug-reports.md](docs/bug-reports.md).
 - Do not create tags or publish packages. A `v*` tag starts a release
   of the C# packages, and a `python-v*` tag one of the Python package.
 
 ## Keeping the languages in sync
 
 Waitr exists for C# and, in `python/`, for Python, which isn't released yet. TypeScript and Java follow. A user
-must get the same waits, the same rules and the same timeout message in each. Read
+must get the same waits, the same rules, the same timeout message and the same bug report in each. Read
 [spec/README.md](spec/README.md) before you change how a wait works in any of them.
 
 1. **Start in `spec/`.** Add the case for a new option, a changed rule or a bug there first. The tests of every

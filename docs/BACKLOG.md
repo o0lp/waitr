@@ -5,7 +5,8 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 ## Packages and documentation
 
-- [ ] **Link the packages to the website (Packaging).** The project address on nuget.org still goes to GitHub. Acceptance criteria: `PackageProjectUrl` is <https://waitr.o0lp.com> and the README links to the site; both are in the next release, because nuget.org cannot change a published version.
+- [ ] **Timeouts that are finished bug reports (Diagnostics).** Built on 2026-12-30 for 1.2.0, the owner's request: copy the output of a failed test into a work item without editing. Acceptance criteria: a report has what was awaited, how long, how often it was checked and the last value; Softly.Automation 0.8.0 shows it for a failed test without code; both are released and on the website.
+- [ ] **Link the packages to the website (Packaging).** The project address on nuget.org still goes to GitHub. Acceptance criteria: `PackageProjectUrl` is <https://waitr.o0lp.com> and the README links to the site (done on 2026-12-30); both are in the next release, because nuget.org cannot change a published version.
 
 ## Other languages
 
@@ -18,5 +19,5 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 
 ## Suggested order
 
-1. **The website links,** together with the next release. The version in `Directory.Build.props` is already 1.1.1, but nothing that ships has changed since 1.1.0, so there is no hurry.
+1. **The website links,** together with the next release. That is 1.2.0, with the bug reports.
 2. **Python, then TypeScript, then Java,** each together with Softly in that language.
