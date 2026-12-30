@@ -1,0 +1,13 @@
+[
+  { "name": "true at once", "wait": "until", "results": [true], "outcome": "done", "attempts": 1 },
+  { "name": "true later", "wait": "until", "results": [false, false, true], "outcome": "done", "attempts": 3 },
+  { "name": "one attempt without time", "wait": "until", "results": [true], "timeout": 0, "outcome": "done", "attempts": 1 },
+  { "name": "never true", "wait": "until", "results": [false], "timeout": 0, "outcome": "timeout", "attempts": 1 },
+  { "name": "false at once", "wait": "while", "results": [false], "outcome": "done", "attempts": 1 },
+  { "name": "false later", "wait": "while", "results": [true, true, false], "outcome": "done", "attempts": 3 },
+  { "name": "never false", "wait": "while", "results": [true], "timeout": 0, "outcome": "timeout", "attempts": 1 },
+  { "name": "an exception comes through", "wait": "until", "results": [false, "throw", true], "outcome": "throws", "attempts": 2 },
+  { "name": "an ignored exception is an attempt", "wait": "until", "results": ["throw", false, true], "ignore": true, "outcome": "done", "attempts": 3 },
+  { "name": "an ignored exception while waiting for false", "wait": "while", "results": ["throw", true, false], "ignore": true, "outcome": "done", "attempts": 3 },
+  { "name": "the last ignored exception is kept", "wait": "until", "results": ["throw"], "ignore": true, "timeout": 0, "outcome": "timeout", "attempts": 1, "keepsException": true }
+]

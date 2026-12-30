@@ -1,0 +1,29 @@
+# What every language must do
+
+Waitr exists for more than one language. [`waits.json`](waits.json) is the same for all of them, and the tests of each language run it, so a change that is missing somewhere fails a check.
+
+Each case has the `results` that a condition gives, one for each attempt. The last one repeats. `"throw"` is an exception, and `ignore` says whether it counts as an unsuccessful attempt. A case with `timeout` 0 has time for one attempt. The others have plenty, so no case depends on the speed of a machine.
+
+| `outcome` | Meaning |
+|---|---|
+| `done` | The wait ends after `attempts` |
+| `timeout` | It ends with a timeout error that names the description and the number of attempts |
+| `throws` | The exception of the condition comes through |
+
+## What each language has
+
+| C# | Python |
+|---|---|
+| `Wait.UntilAsync`, `Waiter.UntilAsync` | `wait_until`, `wait_until_async` |
+| `Wait.WhileAsync`, `Waiter.WhileAsync` | `wait_while`, `wait_while_async` |
+| `Wait.TryUntilAsync`, `Waiter.TryUntilAsync` | `try_wait_until`, `try_wait_until_async` |
+| `UntilValueAsync` | `wait_until` returns the value |
+| `Waiter.Description`, `IgnoreException` | `description=`, `ignore=` |
+| `Wait.DelayAsync`, `TaskOperations.ForEachAsync` | Not needed: `asyncio.sleep`, `asyncio.gather` |
+| `Waitr.Selenium`, `Waitr.Playwright` | Not yet, see the [backlog](../docs/BACKLOG.md) |
+
+## Changing something
+
+- **A new option, a changed rule or a bug:** add the case here first, and then change every language in the same pull request. If one has to wait, say so in the table and add a backlog item.
+- What a file can't hold, such as cancelling a wait or interrupting a slow call, needs a test in each language.
+- Never delete or weaken a case to get a language to pass.
