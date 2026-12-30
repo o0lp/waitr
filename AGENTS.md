@@ -28,7 +28,30 @@ packages and is deliberately outside `Waitr.slnx`.
 - Put package tests of API newer than the baseline in their own file, and exclude it
   in `Waitr.PackageTests.csproj` with a `<Compile Remove>` conditioned on
   `'$(WaitrBaseline)' == 'true'`. The baseline consumer cannot compile it.
-- Do not create tags or publish packages. A `v*` tag starts a release.
+- Do not create tags or publish packages. A `v*` tag starts a release
+  of the C# packages, and a `python-v*` tag one of the Python package.
+
+## Keeping the languages in sync
+
+Waitr exists for C# and, in `python/`, for Python, which isn't released yet. TypeScript and Java follow. A user
+must get the same waits, the same rules and the same timeout message in each. Read
+[spec/README.md](spec/README.md) before you change how a wait works in any of them.
+
+1. **Start in `spec/`.** Add the case for a new option, a changed rule or a bug there first. The tests of every
+   language run it, so they fail until each language does it.
+2. **Change every language in the same pull request.** If one has to wait, say so in the table of
+   `spec/README.md` and add a backlog item. Never leave it out silently.
+3. **A bug in one language is a question for all.** Check the others, and say in the pull request what you found.
+4. **Follow each language where it differs,** such as seconds in Python and `TimeSpan` in C#. What a wait does
+   never differs.
+5. **Never delete or weaken a case** to get a language to pass.
+6. **Documentation too.** Update the README and examples of each language that you changed. In the pull request,
+   list each language with "changed", "nothing needed" or "waits, see backlog".
+7. **A new language** gets its own folder, a runner for `spec/`, its column in the table, a workflow that also
+   runs when `spec/` changes, and a line here.
+
+After a change in `python/` or `spec/`, run in the `python` folder:
+`pip install -e . --group dev`, then `ruff format --check && ruff check && mypy && pytest`.
 
 ## Checks
 

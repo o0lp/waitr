@@ -7,6 +7,16 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 - [ ] **Link the packages to the website (Packaging).** The project address on nuget.org still goes to GitHub. Acceptance criteria: `PackageProjectUrl` is <https://waitr.o0lp.com> and the README links to the site; both are in the next release, because nuget.org cannot change a published version.
 
+## Other languages
+
+Asked for by the owner on 2026-12-30: the packages for the most used testing languages, kept in sync.
+
+- [ ] **Waitr for Python (Python).** Built on 2026-12-30: all waits, for ordinary and asynchronous conditions. Acceptance criteria: it passes every case in `spec/` on Python 3.11 to 3.15; `pip install waitr` works from PyPI; the website has its guides.
+- [ ] **Browser waits in Python (Python).** Playwright and Selenium wait well themselves there, so first find out which helper of the C# packages is still missed. Acceptance criteria: the table in `spec/README.md` says for each helper what Python has or why it doesn't need it.
+- [ ] **Waitr for TypeScript and JavaScript (TypeScript).** On npm as `@o0lp/waitr`, the owner's choice on 2026-12-30. Acceptance criteria: it passes every case in `spec/`.
+- [ ] **Waitr for Java (Java).** Acceptance criteria: it passes every case in `spec/`.
+
 ## Suggested order
 
 1. **The website links,** together with the next release. The version in `Directory.Build.props` is already 1.1.1, but nothing that ships has changed since 1.1.0, so there is no hurry.
+2. **Python, then TypeScript, then Java,** each together with Softly in that language.
