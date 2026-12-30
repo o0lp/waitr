@@ -48,3 +48,10 @@ It has its own version in `python/pyproject.toml`. The
 [Python publish workflow](../.github/workflows/python-publish.yml) runs on a
 `python-vX.Y.Z` tag that matches it, tests the built package, and publishes it
 to PyPI through a trusted publisher and the `pypi` GitHub environment.
+
+## The TypeScript package
+
+It has its own version in `typescript/package.json`. The
+[TypeScript publish workflow](../.github/workflows/typescript-publish.yml) runs on a
+`typescript-vX.Y.Z` tag that matches it, tests the packed package, and publishes it
+to npm as `@o0lp/waitr` through a trusted publisher and the `npm` GitHub environment.

@@ -28,7 +28,7 @@ See the [compatibility guide](docs/compatibility.md).
 
 ## Other languages
 
-Waitr for Python is in [`python/`](python). The cases in [`spec/`](spec) keep the languages the same, and
+Waitr for Python is in [`python/`](python), and for TypeScript in [`typescript/`](typescript). The cases in [`spec/`](spec) keep the languages the same, and
 `SharedSpecTests` runs them for C#. [spec/README.md](spec/README.md) explains how to change something.
 
 ## Pull requests

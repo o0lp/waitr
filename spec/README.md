@@ -14,17 +14,17 @@ Each case has the `results` that a condition gives, one for each attempt. The la
 
 ## What each language has
 
-| C# | Python |
-|---|---|
-| `Wait.UntilAsync`, `Waiter.UntilAsync` | `wait_until`, `wait_until_async` |
-| `Wait.WhileAsync`, `Waiter.WhileAsync` | `wait_while`, `wait_while_async` |
-| `Wait.TryUntilAsync`, `Waiter.TryUntilAsync` | `try_wait_until`, `try_wait_until_async` |
-| `UntilValueAsync` | `wait_until` returns the value, with `until=` for the condition |
-| `WaitReport.From(exception)` | `error.report` |
-| `WaitRecorder.Start` | `record()`, which also returns a list |
-| `Waiter.Description`, `IgnoreException` | `description=`, `ignore=` |
-| `Wait.DelayAsync`, `TaskOperations.ForEachAsync` | Not needed: `asyncio.sleep`, `asyncio.gather` |
-| `Waitr.Selenium`, `Waitr.Playwright` | Not yet, see the [backlog](../docs/BACKLOG.md) |
+| C# | Python | TypeScript |
+|---|---|---|
+| `Wait.UntilAsync`, `Waiter.UntilAsync` | `wait_until`, `wait_until_async` | `waitUntil` |
+| `Wait.WhileAsync`, `Waiter.WhileAsync` | `wait_while`, `wait_while_async` | `waitWhile` |
+| `Wait.TryUntilAsync`, `Waiter.TryUntilAsync` | `try_wait_until`, `try_wait_until_async` | `tryWaitUntil` |
+| `UntilValueAsync` | `wait_until` returns the value, with `until=` for the condition | `waitUntil` returns the value, with `until` for the condition |
+| `WaitReport.From(exception)` | `error.report` | `error.report` |
+| `WaitRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list |
+| `Waiter.Description`, `IgnoreException` | `description=`, `ignore=` | `description`, `ignore` |
+| `Wait.DelayAsync`, `TaskOperations.ForEachAsync` | Not needed: `asyncio.sleep`, `asyncio.gather` | Not needed: `setTimeout` of `node:timers/promises`, `Promise.all` |
+| `Waitr.Selenium`, `Waitr.Playwright` | Not yet, see the [backlog](../docs/BACKLOG.md) | Not yet, see the backlog |
 
 ## Changing something
 
