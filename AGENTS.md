@@ -34,7 +34,7 @@ packages and is deliberately outside `Waitr.slnx`.
 
 ## Keeping the languages in sync
 
-Waitr exists for C#, and for Python, TypeScript and Java in `python/`, `typescript/` and `java/`, which aren't released yet.
+Waitr exists for C#, and for Python, TypeScript and Java in `python/`, `typescript/` and `java/`. Python and TypeScript are on PyPI and npm, Java isn't released yet.
 A user must get the same waits, the same rules, the same timeout message and the same bug report in each. Read
 [spec/README.md](spec/README.md) before you change how a wait works in any of them.
 

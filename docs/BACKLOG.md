@@ -12,9 +12,9 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 Asked for by the owner on 2026-12-30: the packages for the most used testing languages, kept in sync.
 
-- [ ] **Waitr for Python (Python).** Built on 2026-12-30: all waits, for ordinary and asynchronous conditions. Acceptance criteria: it passes every case in `spec/` on Python 3.11 to 3.15; `pip install waitr` works from PyPI; the website has its guides.
+- [x] **Waitr for Python (Python).** Version 0.1.0 is on PyPI since 2026-12-30. Installed from there, all its tests pass. The shared cases pass on Python 3.11 to 3.15, and the website has its guides.
 - [ ] **Browser waits in Python (Python).** Playwright and Selenium wait well themselves there, so first find out which helper of the C# packages is still missed. Acceptance criteria: the table in `spec/README.md` says for each helper what Python has or why it doesn't need it.
-- [ ] **Waitr for TypeScript and JavaScript (TypeScript).** On npm as `@o0lp/waitr`, the owner's choice on 2026-12-30. Built that day in `typescript/`. Acceptance criteria: it passes every case in `spec/` on Node.js 22 to 26 and on Windows; `npm install @o0lp/waitr` works; the website has its guides.
+- [x] **Waitr for TypeScript and JavaScript (TypeScript).** Version 0.1.0 is on npm as `@o0lp/waitr` since 2026-12-30. Installed from there, the examples of the website pass. The shared cases pass on Node.js 22 to 26 and on Windows, and the website has its guides.
 - [ ] **Waitr for Java (Java).** On Maven Central as `com.o0lp:waitr`. Built on 2026-12-30 in `java/`. Acceptance criteria: it passes every case in `spec/` on Java 17, 21 and 25 and on Windows; a project gets it from Maven Central; the website has its guides.
 - [ ] **The last check of a wait (All).** When the interval is longer than the time that is left, Python, TypeScript and Java wait until the end and check one last time. C# waits too, but ends without that check, so it misses what happened in between and counts one attempt less. Acceptance criteria: the owner chose which of the two is right, since changing C# changes the timing of released waits; every language does it; a test in each shows it.
 
