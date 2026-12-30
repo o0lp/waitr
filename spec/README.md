@@ -10,6 +10,8 @@ Each case has the `results` that a condition gives, one for each attempt. The la
 | `timeout` | It ends with a timeout error that names the description and the number of attempts |
 | `throws` | The exception of the condition comes through |
 
+[`reports.json`](reports.json) has the report of a wait, to the letter: `line` for a log, and `report` for a bug tracker. `{time}`, `{n}` and `{type}` stand for the parts that change. An empty text is a value too, so these cases wait for the value in `until`, or for one that never comes.
+
 ## What each language has
 
 | C# | Python |
@@ -17,7 +19,9 @@ Each case has the `results` that a condition gives, one for each attempt. The la
 | `Wait.UntilAsync`, `Waiter.UntilAsync` | `wait_until`, `wait_until_async` |
 | `Wait.WhileAsync`, `Waiter.WhileAsync` | `wait_while`, `wait_while_async` |
 | `Wait.TryUntilAsync`, `Waiter.TryUntilAsync` | `try_wait_until`, `try_wait_until_async` |
-| `UntilValueAsync` | `wait_until` returns the value |
+| `UntilValueAsync` | `wait_until` returns the value, with `until=` for the condition |
+| `WaitReport.From(exception)` | `error.report` |
+| `WaitRecorder.Start` | `record()`, which also returns a list |
 | `Waiter.Description`, `IgnoreException` | `description=`, `ignore=` |
 | `Wait.DelayAsync`, `TaskOperations.ForEachAsync` | Not needed: `asyncio.sleep`, `asyncio.gather` |
 | `Waitr.Selenium`, `Waitr.Playwright` | Not yet, see the [backlog](../docs/BACKLOG.md) |

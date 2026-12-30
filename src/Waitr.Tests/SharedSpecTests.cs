@@ -11,7 +11,7 @@ public sealed class SharedSpecTests
     [DataRow(true)]
     public async Task EveryCaseHasItsOutcome(bool asynchronous)
     {
-        using var document = JsonDocument.Parse(await File.ReadAllTextAsync(FindCases()));
+        using var document = JsonDocument.Parse(await File.ReadAllTextAsync(Find("waits.json")));
         foreach (var item in document.RootElement.EnumerateArray())
         {
             // An asynchronous wait without time can end before its first attempt, as documented.
@@ -74,17 +74,17 @@ public sealed class SharedSpecTests
         }
     }
 
-    private static string FindCases()
+    internal static string Find(string name)
     {
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
         {
-            var path = Path.Combine(folder.FullName, "spec", "waits.json");
+            var path = Path.Combine(folder.FullName, "spec", name);
             if (File.Exists(path))
             {
                 return path;
             }
         }
 
-        throw new FileNotFoundException($"spec/waits.json was not found above {AppContext.BaseDirectory}.");
+        throw new FileNotFoundException($"spec/{name} was not found above {AppContext.BaseDirectory}.");
     }
 }
