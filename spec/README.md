@@ -21,7 +21,7 @@ Each case has the `results` that a condition gives, one for each attempt. The la
 | `Wait.TryUntilAsync`, `Waiter.TryUntilAsync` | `try_wait_until`, `try_wait_until_async` | `tryWaitUntil` | `waiter.tryUntil` |
 | `UntilValueAsync` | `wait_until` returns the value, with `until=` for the condition | `waitUntil` returns the value, with `until` for the condition | `until(source, test)`, and `untilFound(source)` for a value that isn't null |
 | `WaitReport.From(exception)` | `error.report` | `error.report` | `error.report()` |
-| `WaitRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list, and `recordAll` for the setup of a test runner | `WaitRecorder.start()`, which can also call a function for each wait |
+| `WaitRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list, and `recordAll` for the setup of a test runner | `WaitRecorder.start()`, which can also call a function for each wait, and `recordAll` for the setup of a test framework |
 | `Waiter.Description`, `IgnoreException` | `description=`, `ignore=` | `description`, `ignore` | `describedAs`, `ignoring` |
 | `Wait.DelayAsync`, `TaskOperations.ForEachAsync` | Not needed: `asyncio.sleep`, `asyncio.gather` | Not needed: `setTimeout` of `node:timers/promises`, `Promise.all` | Not needed: `Thread.sleep`, `CompletableFuture.allOf` |
 | `Waitr.Selenium`, `Waitr.Playwright` | Not yet, see the [backlog](../docs/BACKLOG.md) | Not yet, see the backlog | Not yet, see the backlog |

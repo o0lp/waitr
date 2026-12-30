@@ -2,6 +2,7 @@ package com.o0lp.waitr;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +21,7 @@ import java.util.function.Consumer;
  */
 public final class WaitRecorder implements AutoCloseable {
     private static final InheritableThreadLocal<WaitRecorder> CURRENT = new InheritableThreadLocal<>();
+    private static final List<Consumer<? super WaitReport>> LISTENERS = new CopyOnWriteArrayList<>();
 
     private final WaitRecorder outer = CURRENT.get();
     private final List<WaitReport> waits = new ArrayList<>();
@@ -51,10 +53,25 @@ public final class WaitRecorder implements AutoCloseable {
         return recorder;
     }
 
+    /**
+     * Calls a function for every wait of the process, for the setup of a test framework. It doesn't see the ones that
+     * a recorder of a test gets.
+     *
+     * @param onWait gets each wait
+     * @return stops it
+     */
+    public static Runnable recordAll(Consumer<? super WaitReport> onWait) {
+        LISTENERS.add(onWait);
+        return () -> LISTENERS.remove(onWait);
+    }
+
     static void record(WaitReport wait) {
         var recorder = CURRENT.get();
         // A thread of the test can outlive its recording.
-        if (recorder == null || recorder.closed) return;
+        if (recorder == null || recorder.closed) {
+            LISTENERS.forEach(it -> it.accept(wait));
+            return;
+        }
         synchronized (recorder.waits) {
             recorder.waits.add(wait);
         }

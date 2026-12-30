@@ -238,6 +238,19 @@ class WaiterTest {
     }
 
     @Test
+    void aSetupGetsTheWaitsOutsideOfARecorder() {
+        var waits = new ArrayList<String>();
+        var stop = WaitRecorder.recordAll(it -> waits.add(it.description()));
+        try (var recorder = WaitRecorder.start()) {
+            ONCE.describedAs("inside").until(() -> true);
+        }
+        ONCE.describedAs("outside").until(() -> true);
+        stop.run();
+        ONCE.describedAs("later").until(() -> true);
+        assertEquals(List.of("outside"), waits);
+    }
+
+    @Test
     void theCauseIsTheLastIgnoredException() {
         var busy = new IllegalStateException("busy");
         var error = assertThrows(
