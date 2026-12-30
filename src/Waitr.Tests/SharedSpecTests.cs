@@ -51,8 +51,7 @@ public sealed class SharedSpecTests
                 _ => waiter.WhileAsync(_ => Task.Run(Condition)),
             };
             await wait;
-        }
-        catch (Exception error)
+        } catch (Exception error)
         {
             thrown = error;
         }
