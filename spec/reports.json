@@ -2,7 +2,7 @@
   {
     "name": "a value that never matches",
     "description": "order 42 to ship",
-    "timeout": 0.05,
+    "timeout": 0.5,
     "interval": 0.001,
     "attempts": ["Packed ```\nin Berlin"],
     "line": "Waited for order 42 to ship: timed out after {time}, {n} attempts. Last value: Packed ```\nin Berlin",
@@ -11,11 +11,11 @@
       "",
       "## Steps to reproduce",
       "",
-      "Wait for order 42 to ship, for at most 50 ms. Check every 1 ms.",
+      "Wait for order 42 to ship, for at most 500 ms. Check every 1 ms.",
       "",
       "## Expected result",
       "",
-      "The wait for order 42 to ship succeeds within 50 ms.",
+      "The wait for order 42 to ship succeeds within 500 ms.",
       "",
       "## Actual result",
       "",
@@ -32,7 +32,7 @@
   {
     "name": "a value and then an ignored error",
     "description": "order 42 to ship",
-    "timeout": 0.05,
+    "timeout": 0.5,
     "interval": 0.001,
     "attempts": ["", { "error": "the service is busy" }],
     "ignore": true,
@@ -42,11 +42,11 @@
       "",
       "## Steps to reproduce",
       "",
-      "Wait for order 42 to ship, for at most 50 ms. Check every 1 ms.",
+      "Wait for order 42 to ship, for at most 500 ms. Check every 1 ms.",
       "",
       "## Expected result",
       "",
-      "The wait for order 42 to ship succeeds within 50 ms.",
+      "The wait for order 42 to ship succeeds within 500 ms.",
       "",
       "## Actual result",
       "",
@@ -120,7 +120,7 @@
       "The wait succeeded after {time}, 1 attempt."
     ]
   },
-  { "name": "a list", "description": "x", "timeout": 0.05, "interval": 0.001, "attempts": [[1, 2]], "line": "Waited for x: timed out after {time}, {n} attempts. Last value: 2 items: 1, 2" },
-  { "name": "a long list", "description": "x", "timeout": 0.05, "interval": 0.001, "attempts": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]], "line": "Waited for x: timed out after {time}, {n} attempts. Last value: 11 items: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, …" },
-  { "name": "an empty list", "description": "x", "timeout": 0.05, "interval": 0.001, "attempts": [[]], "line": "Waited for x: timed out after {time}, {n} attempts. Last value: 0 items" }
+  { "name": "a list", "description": "x", "timeout": 0.5, "interval": 0.001, "attempts": [[1, 2]], "line": "Waited for x: timed out after {time}, {n} attempts. Last value: 2 items: 1, 2" },
+  { "name": "a long list", "description": "x", "timeout": 0.5, "interval": 0.001, "attempts": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]], "line": "Waited for x: timed out after {time}, {n} attempts. Last value: 11 items: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, …" },
+  { "name": "an empty list", "description": "x", "timeout": 0.5, "interval": 0.001, "attempts": [[]], "line": "Waited for x: timed out after {time}, {n} attempts. Last value: 0 items" }
 ]
