@@ -2,6 +2,8 @@
 
 Tests that sleep are slow or flaky. Waitr checks a condition until it is met, and when time runs out it says what was awaited and what it saw last.
 
+> **Not released yet.** The package will be `com.o0lp:waitr` on Maven Central. Until then, build it from a copy of this repository: run `mvn install` in `java`.
+
 ```xml
 <dependency>
   <groupId>com.o0lp</groupId>
