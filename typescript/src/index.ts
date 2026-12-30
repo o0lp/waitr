@@ -2,7 +2,7 @@
 
 import { currentRecorder, describeError, describeValue, WaitReport } from "./report.ts";
 
-export { record, WaitReport, type WaitDetails } from "./report.ts";
+export { record, recordAll, WaitReport, type WaitDetails } from "./report.ts";
 
 /** Called for each attempt. The signal is aborted when time runs out, so that a request can stop too. */
 export type Condition<T> = (signal: AbortSignal) => T | PromiseLike<T>;

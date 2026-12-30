@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { test } from "node:test";
-import { record, tryWaitUntil, waitUntil, waitWhile, WaitTimeoutError } from "../src/index.ts";
+import { record, recordAll, tryWaitUntil, waitUntil, waitWhile, WaitTimeoutError } from "../src/index.ts";
 
 const never = () => new Promise<never>(() => {});
 
@@ -150,4 +150,14 @@ test("each recording has its own waits", async () => {
         );
     assert.deepEqual(await Promise.all([one("a"), one("b")]), [Array(3).fill("a"), Array(3).fill("b")]);
     assert.equal(seen.length, 6);
+});
+
+test("a setup can record everything outside of record", async () => {
+    const seen: string[] = [];
+    const stop = recordAll(({ description }) => seen.push(description));
+    await waitUntil(() => true, { timeout: 0, description: "one" });
+    await record(() => waitUntil(() => true, { timeout: 0, description: "two" }));
+    stop();
+    await waitUntil(() => true, { timeout: 0, description: "three" });
+    assert.deepEqual(seen, ["one"]);
 });

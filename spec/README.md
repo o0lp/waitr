@@ -21,7 +21,7 @@ Each case has the `results` that a condition gives, one for each attempt. The la
 | `Wait.TryUntilAsync`, `Waiter.TryUntilAsync` | `try_wait_until`, `try_wait_until_async` | `tryWaitUntil` |
 | `UntilValueAsync` | `wait_until` returns the value, with `until=` for the condition | `waitUntil` returns the value, with `until` for the condition |
 | `WaitReport.From(exception)` | `error.report` | `error.report` |
-| `WaitRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list |
+| `WaitRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list, and `recordAll` for the setup of a test runner |
 | `Waiter.Description`, `IgnoreException` | `description=`, `ignore=` | `description`, `ignore` |
 | `Wait.DelayAsync`, `TaskOperations.ForEachAsync` | Not needed: `asyncio.sleep`, `asyncio.gather` | Not needed: `setTimeout` of `node:timers/promises`, `Promise.all` |
 | `Waitr.Selenium`, `Waitr.Playwright` | Not yet, see the [backlog](../docs/BACKLOG.md) | Not yet, see the backlog |

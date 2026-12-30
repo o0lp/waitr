@@ -85,6 +85,7 @@ The last value and the last error are **not masked**. Don't wait for a value tha
 | `waitWhile`    | Waits until the condition is false                                           |
 | `tryWaitUntil` | Returns `true` or `false`, for a condition that may stay unmet               |
 | `record`       | Lists the waits inside a function                                            |
+| `recordAll`    | Gives every wait to the setup of a test runner                               |
 
 | Option        | Default         | Meaning                                                           |
 | ------------- | --------------- | ----------------------------------------------------------------- |

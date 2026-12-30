@@ -92,8 +92,26 @@ export function record<T>(run: (waits: readonly WaitReport[]) => T, onWait?: (wa
     );
 }
 
-export function currentRecorder(): ((report: WaitReport) => void) | undefined {
-    return recorder.getStore();
+const listeners = new Set<(item: WaitReport) => void>();
+
+/**
+ * Calls `onWait` for every wait of the process, until you call the function that it returns.
+ *
+ * This is for the setup of a test runner, whose hooks can't put a function around a test. It doesn't see what is
+ * inside `record`.
+ */
+export function recordAll(onWait: (item: WaitReport) => void): () => void {
+    const listener = (item: WaitReport) => onWait(item);
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+}
+
+export function currentRecorder(): ((item: WaitReport) => void) | undefined {
+    const own = recorder.getStore();
+    if (own || !listeners.size) return own;
+    return (item) => {
+        for (const listener of listeners) listener(item);
+    };
 }
 
 export function describeError(error: unknown): string {
