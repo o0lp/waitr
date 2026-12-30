@@ -7,6 +7,7 @@ API behavior, and release setup.
 
 - [Getting started](getting-started.md) — choose and install packages.
 - [Polling and task operations](polling.md) — cancellation, timeouts, and asynchronous actions.
+- [Bug reports](bug-reports.md) — timeouts that can be pasted into a bug tracker, and recording waits.
 - [Browser waits](browser-waits.md) — Selenium and Playwright usage and limitations.
 - [API reference map](api-reference.md) — public APIs and their source documentation.
 - [Compatibility](compatibility.md) — positioning, preserved contracts, evidence and host limitations.

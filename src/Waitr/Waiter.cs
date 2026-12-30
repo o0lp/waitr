@@ -1,4 +1,5 @@
 using System.Globalization;
+using Waitr.Diagnostics;
 
 namespace Waitr;
 
@@ -40,7 +41,7 @@ public sealed class Waiter
         CancellationToken cancellationToken = default)
     {
         ThrowIfNull(condition, nameof(condition));
-        var result = await Wait.PollAsync(condition, Timeout, Interval, IgnoreException, cancellationToken).ConfigureAwait(false);
+        var result = await Wait.PollAsync(condition, Timeout, Interval, IgnoreException, Description, cancellationToken).ConfigureAwait(false);
         return result.Matched;
     }
 
@@ -54,7 +55,7 @@ public sealed class Waiter
         CancellationToken cancellationToken = default)
     {
         ThrowIfNull(condition, nameof(condition));
-        var result = await Wait.PollValueAsync(condition, static matched => matched, Timeout, Interval, IgnoreException, cancellationToken).ConfigureAwait(false);
+        var result = await Wait.PollValueAsync(condition, static matched => matched, Timeout, Interval, IgnoreException, Description, cancellationToken).ConfigureAwait(false);
         return result.Matched;
     }
 
@@ -70,7 +71,7 @@ public sealed class Waiter
     {
         ThrowIfNull(condition, nameof(condition));
         var description = Description;
-        var result = await Wait.PollAsync(condition, Timeout, Interval, IgnoreException, cancellationToken).ConfigureAwait(false);
+        var result = await Wait.PollAsync(condition, Timeout, Interval, IgnoreException, description, cancellationToken).ConfigureAwait(false);
         ThrowIfTimedOut(result, Timeout, description);
     }
 
@@ -132,7 +133,7 @@ public sealed class Waiter
         ThrowIfNull(getValue, nameof(getValue));
         ThrowIfNull(condition, nameof(condition));
         var description = Description;
-        var result = await Wait.PollValueAsync(getValue, condition, Timeout, Interval, IgnoreException, cancellationToken).ConfigureAwait(false);
+        var result = await Wait.PollValueAsync(getValue, condition, Timeout, Interval, IgnoreException, description, cancellationToken).ConfigureAwait(false);
         ThrowIfTimedOut(result, Timeout, description);
         return result.Value;
     }
@@ -142,9 +143,9 @@ public sealed class Waiter
         if (!result.Matched)
         {
             var target = string.IsNullOrWhiteSpace(description) ? "the condition" : description;
-            throw new TimeoutException(
-                string.Format(CultureInfo.InvariantCulture, "Timed out after {0:c} waiting for {1} (attempts: {2}).", timeout, target, result.Attempts),
-                result.LastException);
+            throw WaitReport.Attach(result.Report!, new TimeoutException(
+                string.Format(CultureInfo.InvariantCulture, "Timed out after {0:c} waiting for {1} (attempts: {2}).", timeout, target, result.Report!.Attempts),
+                result.Report.IgnoredException));
         }
     }
 
