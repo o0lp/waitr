@@ -26,6 +26,8 @@ Each case has the `results` that a condition gives, one for each attempt. The la
 | `Wait.DelayAsync`, `TaskOperations.ForEachAsync` | Not needed: `asyncio.sleep`, `asyncio.gather` | Not needed: `setTimeout` of `node:timers/promises`, `Promise.all` | Not needed: `Thread.sleep`, `CompletableFuture.allOf` |
 | `Waitr.Selenium`, `Waitr.Playwright` | Not yet, see the [backlog](../docs/BACKLOG.md) | Not yet, see the backlog | Not yet, see the backlog |
 
+One difference is known: at the end of the time, Python, TypeScript and Java check a condition one last time, and C# doesn't. It is in the [backlog](../docs/BACKLOG.md).
+
 ## Changing something
 
 - **A new option, a changed rule or a bug:** add the case here first, and then change every language in the same pull request. If one has to wait, say so in the table and add a backlog item.
