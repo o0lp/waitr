@@ -13,6 +13,10 @@
 something is true, stops when you cancel it, and tells you what it was waiting
 for when it times out.
 
+Also for [Python](https://github.com/o0lp/waitr/tree/main/python) (`pip install waitr`) and
+[TypeScript](https://github.com/o0lp/waitr/tree/main/typescript) (`npm install --save-dev @o0lp/waitr`),
+with the same rules and the same messages. This page is about .NET.
+
 ```csharp
 using Waitr;
 
