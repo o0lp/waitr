@@ -28,6 +28,9 @@ Each case has the `results` that a condition gives, one for each attempt. The la
 
 One difference is known: at the end of the time, Python, TypeScript and Java check a condition one last time, and C# doesn't. It is in the [backlog](../docs/BACKLOG.md).
 
+For a zero timeout, the first attempt still runs. The TypeScript tests also
+check that reaching the deadline never schedules a negative timer delay.
+
 ## Changing something
 
 - **A new option, a changed rule or a bug:** add the case here first, and then change every language in the same pull request. If one has to wait, say so in the table and add a backlog item.

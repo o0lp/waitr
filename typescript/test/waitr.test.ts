@@ -25,6 +25,41 @@ test("the time is kept", async () => {
     assert(elapsed > 90 && elapsed < 2000, String(elapsed));
 });
 
+test("a zero timeout does not schedule a negative timer delay", async () => {
+    const warnings: Error[] = [];
+    const onWarning = (warning: Error) => warnings.push(warning);
+    process.on("warning", onWarning);
+    try {
+        assert.equal(await waitUntil(() => true, { timeout: 0 }), true);
+        await assert.rejects(
+            waitUntil(() => false, { timeout: 0 }),
+            WaitTimeoutError,
+        );
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.equal(warnings.filter((warning) => warning.name === "TimeoutNegativeWarning").length, 0);
+    } finally {
+        process.off("warning", onWarning);
+    }
+});
+
+test("a deadline reached between checks does not schedule a negative delay", async (t) => {
+    const times = [0, 0, 0, 1, 2];
+    t.mock.method(performance, "now", () => times.shift() ?? 2);
+    const warnings: Error[] = [];
+    const onWarning = (warning: Error) => warnings.push(warning);
+    process.on("warning", onWarning);
+    try {
+        await assert.rejects(
+            waitUntil(() => false, { timeout: 1.5, interval: 1 }),
+            WaitTimeoutError,
+        );
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.equal(warnings.filter((warning) => warning.name === "TimeoutNegativeWarning").length, 0);
+    } finally {
+        process.off("warning", onWarning);
+    }
+});
+
 test("trying returns the result, and hides no other timeout", async () => {
     assert.equal(await tryWaitUntil(() => true, { timeout: 1000 }), true);
     assert.equal(await tryWaitUntil(() => false, { timeout: 0 }), false);
