@@ -145,8 +145,9 @@ class Wait<T> {
                     "The function in `until` can't be asynchronous. Do that work in the condition.",
                 );
             }
-            if (this.matched || this.#left <= 0) return;
-            await sleep(Math.min(this.#interval, this.#left, LONGEST_TIMER), this.#signal);
+            const left = this.#left;
+            if (this.matched || left <= 0) return;
+            await sleep(Math.min(this.#interval, left, LONGEST_TIMER), this.#signal);
         }
     }
 
@@ -156,11 +157,15 @@ class Wait<T> {
         let timer: NodeJS.Timeout | undefined;
         let cancel = () => {};
         const end = new Promise<typeof TIME_IS_UP>((resolve, reject) => {
-            if (this.#left <= LONGEST_TIMER)
-                timer = setTimeout(() => {
-                    resolve(TIME_IS_UP);
-                    stop.abort(new Error("The time of the wait is up."));
-                }, this.#left);
+            const left = this.#left;
+            if (left <= LONGEST_TIMER)
+                timer = setTimeout(
+                    () => {
+                        resolve(TIME_IS_UP);
+                        stop.abort(new Error("The time of the wait is up."));
+                    },
+                    Math.max(0, left),
+                );
             cancel = () => {
                 reject(this.#signal?.reason);
                 stop.abort(this.#signal?.reason);

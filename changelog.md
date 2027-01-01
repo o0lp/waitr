@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix TypeScript waits emitting Node timer warnings when a deadline is reached.
+
 ## 1.2.0 (2026-12-30)
 
 No breaking changes: every 1.1.0 API, default, message and target framework is unchanged.

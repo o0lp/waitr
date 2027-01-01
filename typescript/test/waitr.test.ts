@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { record, recordAll, tryWaitUntil, waitUntil, waitWhile, WaitTimeoutError } from "../src/index.ts";
 
 const never = () => new Promise<never>(() => {});
@@ -23,6 +23,39 @@ test("the time is kept", async () => {
     );
     const elapsed = performance.now() - start;
     assert(elapsed > 90 && elapsed < 2000, String(elapsed));
+});
+
+/** Notes every delay that a timer gets. Node.js warns of a negative one only once in a process, and 22 never. */
+function timerDelays(t: TestContext): number[] {
+    const delays: number[] = [];
+    const original = globalThis.setTimeout;
+    t.mock.method(globalThis, "setTimeout", (done: () => void, delay: number) => {
+        delays.push(delay);
+        return original(done, Math.max(0, delay));
+    });
+    return delays;
+}
+
+test("a zero timeout does not schedule a negative timer delay", async (t) => {
+    const delays = timerDelays(t);
+    assert.equal(await waitUntil(() => true, { timeout: 0 }), true);
+    await assert.rejects(
+        waitUntil(() => false, { timeout: 0 }),
+        WaitTimeoutError,
+    );
+    assert(delays.length > 0 && delays.every((delay) => delay >= 0), String(delays));
+});
+
+test("a deadline reached between checks does not schedule a negative delay", async (t) => {
+    // The start, the limit of the attempt, the check for time that is left, and then time is up.
+    const times = [0, 0, 1];
+    t.mock.method(performance, "now", () => times.shift() ?? 2);
+    const delays = timerDelays(t);
+    await assert.rejects(
+        waitUntil(() => false, { timeout: 1.5, interval: 1 }),
+        WaitTimeoutError,
+    );
+    assert(delays.length > 1 && delays.every((delay) => delay >= 0), String(delays));
 });
 
 test("trying returns the result, and hides no other timeout", async () => {
